@@ -1425,6 +1425,45 @@ img.refa-img-error{animation:none;object-fit:contain!important;background-color:
 #ml .chat-jump-latest svg{flex:none}
 @media(max-width:899px){#ml .chat-jump-latest{bottom:10px;padding:9px 13px}}
 
+
+/* Refa chat — GIPHY stickers render directly, without a message card */
+#ml .m-line:has(.giphy-inline) .m-wrap{
+  width:auto;
+  max-width:min(78vw,260px);
+}
+#ml .m:has(> .giphy-inline){
+  display:block;
+  width:fit-content;
+  max-width:min(78vw,260px);
+  padding:0!important;
+  margin:0!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:inherit!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#ml .m .giphy-inline{
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:min(78vw,240px);
+  max-height:240px;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  object-fit:contain;
+}
+#ml .m-line:has(.giphy-inline) .msg-tools{
+  margin-top:4px;
+}
+
 </style>
 </head>
 <body>
