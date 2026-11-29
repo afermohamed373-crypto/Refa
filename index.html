@@ -1532,6 +1532,76 @@ body.auth-pending:after{
 @keyframes refaBootSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){body.auth-pending:after{animation:none}}
 
+
+
+/* Refa chat media polish: images and GIPHY share one clean, frameless layout. */
+#ml{
+  touch-action:pan-y;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior-y:contain;
+}
+#ml .m-line:has(> .m-wrap > .m > .chat-giphy-wrap) .m-wrap,
+#ml .m-line:has(> .m-wrap > .m > .chat-media),
+#ml .m-line:has(> .m-wrap > .m > .chat-media-wrap){
+  width:auto;
+  max-width:min(82vw,300px);
+}
+#ml .m:has(> .chat-giphy-wrap),
+#ml .m:has(> .chat-media),
+#ml .m:has(> .chat-media-wrap){
+  display:block;
+  width:fit-content;
+  max-width:min(82vw,300px);
+  padding:0!important;
+  margin:0!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:inherit!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#ml .chat-giphy-wrap{
+  display:block;
+  width:fit-content;
+  max-width:min(82vw,300px);
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  border:0;
+  border-radius:14px;
+  background:transparent;
+  line-height:0;
+}
+#ml .m .giphy-inline{
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:min(82vw,300px);
+  max-height:320px;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:14px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  object-fit:contain;
+}
+#ml .m > .chat-media,
+#ml .m > .chat-media-wrap .chat-media{
+  max-width:min(82vw,300px);
+  max-height:320px;
+  border-radius:14px;
+  object-fit:contain;
+}
+#ml .m-line:has(.chat-giphy-wrap) .msg-tools,
+#ml .m-line:has(> .m-wrap > .m > .chat-media),
+#ml .m-line:has(> .m-wrap > .m > .chat-media-wrap){
+  margin-top:4px;
+}
+#chatThemeAction{display:none!important}
 </style>
 </head>
 <body class="auth-pending">
@@ -1609,7 +1679,6 @@ body.auth-pending:after{
   <div class="ov" id="chat">
     <div class="top"><button class="back" aria-label="Back">←</button><div style="min-width:0;flex:1"><b id="cn"></b><small id="chatPeerStatus" style="display:block;color:var(--mu);font-size:10px"> </small></div><button type="button" id="chatMediaCenterOpen" aria-label="الوسائط المشتركة" title="الوسائط المشتركة" style="background:none;border:0;padding:7px;color:inherit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.4"/><path d="m4 17 5-5 3 3 3-4 5 6"/></svg></button><button type="button" id="chatSearchToggle" aria-label="البحث في المحادثة" style="background:none;border:0;padding:7px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></div><div id="chatSearchBar" style="display:none;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--ln);max-height:42vh;overflow:auto"><input id="chatSearchInput" placeholder="ابحث في هذه المحادثة…" autocomplete="off" style="width:100%;padding:9px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx)"><div id="chatSearchResults" aria-live="polite" style="display:none;margin-top:7px"></div></div>
     <div class="msg-pin-banner" id="msgPinBanner"><span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="m16 3 5 5-4 1-4 4-1 5-2-2-2-2 5-1 4-4z"/><path d="m9 15-5 6"/></svg> <span id="msgPinText"></span></span><button type="button" id="msgUnpin" aria-label="إلغاء التثبيت">×</button></div><div class="msgs" id="ml"></div>
-    <button type="button" id="chatThemeAction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a1.8 1.8 0 0 0 1.2-3.1 1.7 1.7 0 0 1 1.1-3h1.2A4.3 4.3 0 0 0 21 10.6C21 6.4 17 3 12 3Z"/><path d="M7.5 10h.01M10 6.8h.01M15 7.2h.01M17.2 10.5h.01"/></svg><span>سمة الدردشة</span></button>
     <div id="chatThemeChooser" aria-hidden="true"><div class="chat-theme-card" role="dialog" aria-label="سمات الدردشة"><div class="chat-theme-heading"><b>سمات الدردشة</b><button type="button" id="chatThemeCancel" aria-label="إغلاق">×</button></div><p class="chat-theme-hint">اختر مظهرًا يظهر عندك وعند الطرف الآخر</p><div class="chat-theme-grid"><button type="button" class="chat-theme-option" data-chat-theme="default"><span class="chat-theme-swatch theme-default"><i></i><i></i></span><b>الافتراضية</b></button><button type="button" class="chat-theme-option" data-chat-theme="botanical-01"><span class="chat-theme-swatch theme-botanical"><i></i><i></i></span><b>نباتية</b></button><button type="button" class="chat-theme-option" data-chat-theme="ocean-02"><span class="chat-theme-swatch theme-ocean"><i></i><i></i></span><b>المحيط</b></button><button type="button" class="chat-theme-option" data-chat-theme="sunset-03"><span class="chat-theme-swatch theme-sunset"><i></i><i></i></span><b>الغروب</b></button><button type="button" class="chat-theme-option" data-chat-theme="lavender-04"><span class="chat-theme-swatch theme-lavender"><i></i><i></i></span><b>لافندر</b></button><button type="button" class="chat-theme-option" data-chat-theme="midnight-05"><span class="chat-theme-swatch theme-midnight"><i></i><i></i></span><b>منتصف الليل</b></button></div></div></div>
     <div id="msgReplyBar" class="msg-compose-state" hidden><span id="msgReplyLabel">الرد على رسالة</span><button type="button" id="msgCancelReply" aria-label="إلغاء">×</button></div>
     <div id="msgEditBar" class="msg-compose-state" hidden><span>تعديل الرسالة</span><button type="button" id="msgCancelEdit" aria-label="إلغاء">×</button></div>
@@ -2012,42 +2081,19 @@ function closeChatThemeChooser(){const el=$('#chatThemeChooser');if(el){el.class
 function showChatThemeChooser(){$('#chatThemeAction')?.classList.remove('on');const el=$('#chatThemeChooser');if(el){el.classList.add('on');el.setAttribute('aria-hidden','false')}}
 async function saveSharedChatTheme(theme='botanical-01'){if(!me||!curChat)return;const names={'default':'الافتراضية','botanical-01':'نباتية','ocean-02':'المحيط','sunset-03':'الغروب','lavender-04':'لافندر','midnight-05':'منتصف الليل'};if(!Object.prototype.hasOwnProperty.call(names,theme))return;const body=JSON.stringify({type:'chat_theme',theme,label:names[theme]});const {data,error}=await sb.from('messages').insert({sender_id:me.id,receiver_id:curChat,body}).select().single();if(error){toast(error.message||'تعذّر حفظ سمة المحادثة');return}if(data&&!msgsAll.some(x=>x.id===data.id))msgsAll.unshift(data);closeChatThemeChooser();renderThread();toast('تم تطبيق السمة للطرفين')}
 function initChatThemeGestures(){
- const ml=$('#ml');if(!ml||ml.dataset.themeGesture)return;ml.dataset.themeGesture='1';
- let timer=null,startX=0,startY=0,pointerId=null,holdShown=false,suppressClick=false;
- const clear=()=>{if(timer){clearTimeout(timer);timer=null}};
- const isExcluded=e=>!!e.target.closest('.m,.m-avatar,button,a,input,textarea,select,video,audio,[contenteditable="true"]');
- ml.addEventListener('pointerdown',e=>{
-  clear();holdShown=false;pointerId=e.pointerId;
-  if(!e.isPrimary||isExcluded(e))return;
-  startX=e.clientX;startY=e.clientY;
-  timer=setTimeout(()=>{
-   timer=null;holdShown=true;
-   const action=$('#chatThemeAction');
-   if(action){action.classList.add('on');action.setAttribute('aria-hidden','false')}
-  },650);
- });
- ml.addEventListener('pointermove',e=>{
-  if(pointerId!==e.pointerId||!timer)return;
-  if(Math.hypot(e.clientX-startX,e.clientY-startY)>12)clear();
- });
- const finish=e=>{
-  if(pointerId!==null&&e.pointerId!==pointerId)return;
-  clear();
-  if(holdShown){suppressClick=true;setTimeout(()=>{suppressClick=false},450)}
-  pointerId=null;
- };
- ml.addEventListener('pointerup',finish);
- ml.addEventListener('pointercancel',finish);
- ml.addEventListener('pointerleave',e=>{if(pointerId===e.pointerId)finish(e)});
- ml.addEventListener('click',e=>{
-  if(suppressClick){e.preventDefault();e.stopPropagation();suppressClick=false;return}
-  if(isExcluded(e))return;
-  const action=$('#chatThemeAction');
-  if(action?.classList.contains('on')){action.classList.remove('on');action.setAttribute('aria-hidden','true')}
- });
+ const ml=$('#ml');
+ if(!ml||ml.dataset.themeGestureDisabled)return;
+ ml.dataset.themeGestureDisabled='1';
+ // Blank-area taps, double taps, long presses and context menus must never
+ // trigger a chat theme action or alter the message list.
+ ml.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation()},true);
  ml.addEventListener('contextmenu',e=>{
-  if(!isExcluded(e)){e.preventDefault();e.stopPropagation()}
- });
+   if(!e.target.closest('.m,.m-avatar,button,a,input,textarea,select,video,audio,[contenteditable="true"]')){
+     e.preventDefault();e.stopPropagation();
+   }
+ },true);
+ const action=$('#chatThemeAction');
+ if(action){action.classList.remove('on');action.setAttribute('aria-hidden','true');action.hidden=true}
 }
 function parseChatPayload(body){try{const j=JSON.parse(body);return j&&typeof j==='object'?j:null}catch(_){return null}}
 function isChatReaction(m){const j=parseChatPayload(m&&m.body);return !!(j&&j.type==='chat_reaction')}
@@ -2098,7 +2144,7 @@ function scrollChatToLatest(ml,settle=false){
 }
 function initChatAudioControls(){const ml=$('#ml');if(!ml||ml.dataset.audioControls)return;ml.dataset.audioControls='1';const fmt=n=>{if(!Number.isFinite(n)||n<0)return'0:00';const m=Math.floor(n/60),sec=Math.floor(n%60);return m+':'+String(sec).padStart(2,'0')};const refresh=player=>{const a=player.querySelector('audio'),seek=player.querySelector('[data-audio-seek]'),time=player.querySelector('[data-audio-time]'),play=player.querySelector('[data-audio-play]');if(!a)return;const dur=a.duration||0;if(seek)seek.value=dur?String(Math.round((a.currentTime/dur)*1000)):0;if(time)time.textContent=fmt(a.currentTime)+' / '+fmt(dur);if(play)play.innerHTML=a.paused?'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'};ml.addEventListener('click',e=>{const play=e.target.closest('[data-audio-play]');if(play){const player=play.closest('.chat-audio-player'),a=player&&player.querySelector('audio');if(!a)return;ml.querySelectorAll('.chat-audio-player audio').forEach(other=>{if(other!==a)other.pause()});if(a.paused)a.play().catch(()=>{});else a.pause();refresh(player);return}const speed=e.target.closest('[data-audio-speed]');if(speed){const player=speed.closest('.chat-audio-player'),a=player&&player.querySelector('audio');if(!a)return;const rates=[1,1.25,1.5,2],i=rates.indexOf(a.playbackRate||1),rate=rates[(i+1)%rates.length];a.playbackRate=rate;speed.textContent=String(rate).replace(/\.0$/,'')+'×';return}});ml.addEventListener('input',e=>{const seek=e.target.closest('[data-audio-seek]');if(!seek)return;const player=seek.closest('.chat-audio-player'),a=player&&player.querySelector('audio');if(a&&Number.isFinite(a.duration))a.currentTime=(Number(seek.value)/1000)*a.duration});['timeupdate','loadedmetadata','play','pause','ended'].forEach(ev=>ml.addEventListener(ev,e=>{if(e.target&&e.target.matches('.chat-audio-player audio'))refresh(e.target.closest('.chat-audio-player'))},true))}
 async function downloadChatMedia(url,kind){try{const response=await fetch(url);if(!response.ok)throw new Error('download failed');const blob=await response.blob(),objectUrl=URL.createObjectURL(blob),a=document.createElement('a');a.href=objectUrl;a.download='refa-'+(kind==='video'?'video':'image')+'-'+Date.now()+(kind==='video'?'.mp4':'.jpg');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),2000)}catch(err){window.open(url,'_blank','noopener');toast('تعذّر التنزيل المباشر؛ فُتح الملف في نافذة جديدة')}}
-function renderThread(){const u=peersCache[curChat]||{};$('#cn').innerHTML=esc(dn(u))+vbf(u.is_verified);const hidden=getHiddenMsgIds();const all=msgsAll.filter(m=>m.sender_id===curChat||m.receiver_id===curChat).slice().reverse();const themes=all.map(parseChatTheme).filter(Boolean);const activeTheme=themes.length?themes[themes.length-1].theme:'default';const ml=$('#ml');const knownThemes=['default','botanical-01','ocean-02','sunset-03','lavender-04','midnight-05'];const safeTheme=knownThemes.includes(activeTheme)?activeTheme:'default';ml.dataset.chatTheme=safeTheme;ml.classList.toggle('chat-themed',safeTheme!=='default');if(safeTheme==='botanical-01'){ml.classList.add('chat-themed');ml.style.backgroundImage=`url("${CHAT_BOTANICAL_BG}")`}else if(safeTheme==='default'){ml.classList.remove('chat-themed');ml.style.backgroundImage=''}else{ml.classList.add('chat-themed');ml.style.backgroundImage=''}const list=all.filter(m=>!isChatThemeMessage(m)&&!isChatReaction(m)&&!chatControl(m)&&!hidden.has(m.id));const reactions=all.filter(isChatReaction).map(m=>({...m,p:parseChatPayload(m.body)}));const pinned=getPinnedMsgId(),pin=list.find(m=>m.id===pinned);const pb=$('#msgPinBanner');if(pb){pb.classList.toggle('on',!!pin);$('#msgPinText').textContent=pin?msgPlainText(pin).slice(0,90):''}ml.innerHTML=list.map(m=>{const mine=m.sender_id===me.id;const avatar=u.avatar_url?`<img class="m-avatar" src="${esc(u.avatar_url)}" alt="" loading="lazy">`:`<div class="m-avatar" style="display:grid;place-items:center;font-weight:700">${esc((u.first_name||u.username||'R')[0])}</div>`;const outer=parseChatPayload(m.body);const forwarded=outer&&outer.type==='chat_forward';const displayRaw=forwarded?outer.content:m.body;const body=parseChatPayload(displayRaw);const mineReact=reactions.filter(r=>r.p.target_id===m.id);const groups={};mineReact.forEach(r=>{const k=r.p.emoji||'❤️';if(!groups[k])groups[k]={n:0,mine:false};groups[k].n++;if(r.sender_id===me.id)groups[k].mine=true});const reactionEntries=Object.entries(groups).sort((a,b)=>b[1].n-a[1].n);const reacts=reactionEntries.slice(0,3).map(([em,v])=>`<button type="button" class="${v.mine?'mine':''}" data-msg-react="${esc(m.id)}" data-emoji="${esc(em)}">${esc(em)} ${v.n}</button>`).join('')+(reactionEntries.length>3?`<button type="button" class="msg-reactions-all" data-msg-reactions-all="${esc(m.id)}" aria-label="عرض جميع التفاعلات" title="عرض جميع التفاعلات"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></button>`:'');const textMsg=body&&body.type==='chat_text';const editable=mine&&!forwarded&&(textMsg||!body)&&!isChatThemeMessage(m);let content=formatMsgBody(displayRaw,m.sender_id,m.receiver_id);if(body&&body.type==='chat_text'){const quoted=list.find(x=>x.id===body.reply_to);const quote=quoted?`<div class="msg-quote">↩ ${esc(chatListPreview(quoted).slice(0,100))}</div>`:'';content=quote+`<div class="chat-message-text">${esc(body.text||'')}${body.edited_at?'<small class="msg-edited"> · تم التعديل</small>':''}</div>`}else if(body&&body.type==='chat_media'){content=body.kind==='image'?`<img class="chat-media" data-chat-media="${esc(body.url)}" src="${esc(body.url)}" alt="صورة مرسلة" loading="lazy">`:body.kind==='video'?`<div class="chat-media-wrap"><video class="chat-media" src="${esc(body.url)}" controls playsinline preload="metadata"></video><button type="button" class="chat-media-open" data-chat-media-open="${esc(body.url)}" aria-label="فتح الفيديو" title="فتح الفيديو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg></button></div>`:`<a class="chat-file" href="${esc(body.url)}" target="_blank" rel="noopener">📎 ${esc(body.name||'تنزيل الملف')}</a>`}else if(body&&body.type==='chat_audio'){content=`<div class="chat-audio-player"><audio src="${esc(body.url)}" preload="metadata"></audio><button type="button" class="chat-audio-play" data-audio-play aria-label="تشغيل الرسالة الصوتية"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><div class="chat-audio-track"><input class="chat-audio-seek" data-audio-seek type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل"><span class="chat-audio-time" data-audio-time>0:00</span></div><button type="button" class="chat-audio-speed" data-audio-speed aria-label="سرعة التشغيل">1×</button></div>`}if(forwarded)content='<div class="msg-forward-label">↗ رسالة مُعاد توجيهها</div>'+content;const actions=`<div class="msg-tools"><button type="button" data-msg-reply="${esc(m.id)}">↩ رد</button>${editable?`<button type="button" data-msg-edit="${esc(m.id)}">تعديل</button><button type="button" data-msg-delete="${esc(m.id)}">حذف</button>`:''}${['❤️','👍','😂','😮','😢','🔥'].map(em=>`<button type="button" data-msg-react="${esc(m.id)}" data-emoji="${em}">${em}</button>`).join('')}</div>`;const animating=chatAnimateMessageId===m.id?' msg-sending':'';const seen=mine&&m.read_at&&(peersCache[curChat]||{}).read_receipts!==false?`<small class="msg-seen">تمت المشاهدة · ${new Date(m.read_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</small>`:'';return `<div class="m-line ${mine?'me':''}${animating}" data-msg-line="${esc(m.id)}">${mine?'':avatar}<div class="m-wrap"><div class="m ${mine?'me':''}" data-msg-bubble="${esc(m.id)}">${pinned===m.id?'<span class="msg-pin-inline"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="m16 3 5 5-4 1-4 4-1 5-2-2-2-2 5-1 4-4z"/><path d="m9 15-5 6"/></svg></span>':''}${content}</div>${reacts?`<div class="msg-reactions">${reacts}</div>`:''}${seen}${actions}</div></div>`}).join('')||`<div class="note">${t('sayHi')}</div>`;ml.insertAdjacentHTML('beforeend',typingLineHTML());ml.insertAdjacentHTML('beforeend',`<button type="button" id="chatJumpLatest" class="chat-jump-latest" aria-label="العودة إلى آخر رسالة" title="العودة إلى آخر رسالة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span>العودة إلى آخر رسالة</span></button>`);if(chatScrollRestore){const restore=chatScrollRestore;chatScrollRestore=null;restoreChatScroll(ml,restore)}else{ml.scrollTop=ml.scrollHeight;if(chatNeedsInitialBottom){chatNeedsInitialBottom=false;scrollChatToLatest(ml,true)}}if(chatAnimateMessageId){const animated=ml.querySelector(`[data-msg-line="${CSS.escape(chatAnimateMessageId)}"]`);if(animated)animated.addEventListener('animationend',()=>animated.classList.remove('msg-sending'),{once:true});chatAnimateMessageId=null}initChatThemeGestures();initChatAudioControls();updateChatJumpLatest()}
+function renderThread(){const u=peersCache[curChat]||{};$('#cn').innerHTML=esc(dn(u))+vbf(u.is_verified);const hidden=getHiddenMsgIds();const all=msgsAll.filter(m=>m.sender_id===curChat||m.receiver_id===curChat).slice().reverse();const themes=all.map(parseChatTheme).filter(Boolean);const activeTheme=themes.length?themes[themes.length-1].theme:'default';const ml=$('#ml');const knownThemes=['default','botanical-01','ocean-02','sunset-03','lavender-04','midnight-05'];const safeTheme=knownThemes.includes(activeTheme)?activeTheme:'default';ml.dataset.chatTheme=safeTheme;ml.classList.toggle('chat-themed',safeTheme!=='default');if(safeTheme==='botanical-01'){ml.classList.add('chat-themed');ml.style.backgroundImage=`url("${CHAT_BOTANICAL_BG}")`}else if(safeTheme==='default'){ml.classList.remove('chat-themed');ml.style.backgroundImage=''}else{ml.classList.add('chat-themed');ml.style.backgroundImage=''}const list=all.filter(m=>!isChatThemeMessage(m)&&!isChatReaction(m)&&!chatControl(m)&&!hidden.has(m.id));const reactions=all.filter(isChatReaction).map(m=>({...m,p:parseChatPayload(m.body)}));const pinned=getPinnedMsgId(),pin=list.find(m=>m.id===pinned);const pb=$('#msgPinBanner');if(pb){pb.classList.toggle('on',!!pin);$('#msgPinText').textContent=pin?msgPlainText(pin).slice(0,90):''}ml.innerHTML=list.map(m=>{const mine=m.sender_id===me.id;const avatar=u.avatar_url?`<img class="m-avatar" src="${esc(u.avatar_url)}" alt="" loading="lazy">`:`<div class="m-avatar" style="display:grid;place-items:center;font-weight:700">${esc((u.first_name||u.username||'R')[0])}</div>`;const outer=parseChatPayload(m.body);const forwarded=outer&&outer.type==='chat_forward';const displayRaw=forwarded?outer.content:m.body;const body=parseChatPayload(displayRaw);const mineReact=reactions.filter(r=>r.p.target_id===m.id);const groups={};mineReact.forEach(r=>{const k=r.p.emoji||'❤️';if(!groups[k])groups[k]={n:0,mine:false};groups[k].n++;if(r.sender_id===me.id)groups[k].mine=true});const reactionEntries=Object.entries(groups).sort((a,b)=>b[1].n-a[1].n);const reacts=reactionEntries.slice(0,3).map(([em,v])=>`<button type="button" class="${v.mine?'mine':''}" data-msg-react="${esc(m.id)}" data-emoji="${esc(em)}">${esc(em)} ${v.n}</button>`).join('')+(reactionEntries.length>3?`<button type="button" class="msg-reactions-all" data-msg-reactions-all="${esc(m.id)}" aria-label="عرض جميع التفاعلات" title="عرض جميع التفاعلات"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></button>`:'');const textMsg=body&&body.type==='chat_text';const editable=mine&&!forwarded&&(textMsg||!body)&&!isChatThemeMessage(m);let content=formatMsgBody(displayRaw,m.sender_id,m.receiver_id);if(body&&body.type==='giphy'&&body.url){content=`<div class="chat-giphy-wrap"><img class="giphy-inline" src="${esc(body.url)}" alt="GIF" loading="lazy" decoding="async"></div>`}else if(body&&body.type==='chat_text'){const quoted=list.find(x=>x.id===body.reply_to);const quote=quoted?`<div class="msg-quote">↩ ${esc(chatListPreview(quoted).slice(0,100))}</div>`:'';content=quote+`<div class="chat-message-text">${esc(body.text||'')}${body.edited_at?'<small class="msg-edited"> · تم التعديل</small>':''}</div>`}else if(body&&body.type==='chat_media'){content=body.kind==='image'?`<img class="chat-media" data-chat-media="${esc(body.url)}" src="${esc(body.url)}" alt="صورة مرسلة" loading="lazy">`:body.kind==='video'?`<div class="chat-media-wrap"><video class="chat-media" src="${esc(body.url)}" controls playsinline preload="metadata"></video><button type="button" class="chat-media-open" data-chat-media-open="${esc(body.url)}" aria-label="فتح الفيديو" title="فتح الفيديو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg></button></div>`:`<a class="chat-file" href="${esc(body.url)}" target="_blank" rel="noopener">📎 ${esc(body.name||'تنزيل الملف')}</a>`}else if(body&&body.type==='chat_audio'){content=`<div class="chat-audio-player"><audio src="${esc(body.url)}" preload="metadata"></audio><button type="button" class="chat-audio-play" data-audio-play aria-label="تشغيل الرسالة الصوتية"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><div class="chat-audio-track"><input class="chat-audio-seek" data-audio-seek type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل"><span class="chat-audio-time" data-audio-time>0:00</span></div><button type="button" class="chat-audio-speed" data-audio-speed aria-label="سرعة التشغيل">1×</button></div>`}if(forwarded)content='<div class="msg-forward-label">↗ رسالة مُعاد توجيهها</div>'+content;const actions=`<div class="msg-tools"><button type="button" data-msg-reply="${esc(m.id)}">↩ رد</button>${editable?`<button type="button" data-msg-edit="${esc(m.id)}">تعديل</button><button type="button" data-msg-delete="${esc(m.id)}">حذف</button>`:''}${['❤️','👍','😂','😮','😢','🔥'].map(em=>`<button type="button" data-msg-react="${esc(m.id)}" data-emoji="${em}">${em}</button>`).join('')}</div>`;const animating=chatAnimateMessageId===m.id?' msg-sending':'';const seen=mine&&m.read_at&&(peersCache[curChat]||{}).read_receipts!==false?`<small class="msg-seen">تمت المشاهدة · ${new Date(m.read_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</small>`:'';return `<div class="m-line ${mine?'me':''}${animating}" data-msg-line="${esc(m.id)}">${mine?'':avatar}<div class="m-wrap"><div class="m ${mine?'me':''}" data-msg-bubble="${esc(m.id)}">${pinned===m.id?'<span class="msg-pin-inline"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="m16 3 5 5-4 1-4 4-1 5-2-2-2-2 5-1 4-4z"/><path d="m9 15-5 6"/></svg></span>':''}${content}</div>${reacts?`<div class="msg-reactions">${reacts}</div>`:''}${seen}${actions}</div></div>`}).join('')||`<div class="note">${t('sayHi')}</div>`;ml.insertAdjacentHTML('beforeend',typingLineHTML());ml.insertAdjacentHTML('beforeend',`<button type="button" id="chatJumpLatest" class="chat-jump-latest" aria-label="العودة إلى آخر رسالة" title="العودة إلى آخر رسالة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span>العودة إلى آخر رسالة</span></button>`);if(chatScrollRestore){const restore=chatScrollRestore;chatScrollRestore=null;restoreChatScroll(ml,restore)}else{ml.scrollTop=ml.scrollHeight;if(chatNeedsInitialBottom){chatNeedsInitialBottom=false;scrollChatToLatest(ml,true)}}if(chatAnimateMessageId){const animated=ml.querySelector(`[data-msg-line="${CSS.escape(chatAnimateMessageId)}"]`);if(animated)animated.addEventListener('animationend',()=>animated.classList.remove('msg-sending'),{once:true});chatAnimateMessageId=null}initChatThemeGestures();initChatAudioControls();updateChatJumpLatest()}
 
 document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='ml')updateChatJumpLatest()},true);
 document.addEventListener('click',e=>{if(e.target.closest('#chatJumpLatest'))jumpChatToLatest()});
