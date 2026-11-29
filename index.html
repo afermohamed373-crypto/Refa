@@ -1464,9 +1464,77 @@ img.refa-img-error{animation:none;object-fit:contain!important;background-color:
   margin-top:4px;
 }
 
+
+
+/* Refa chat media: image/video messages have no surrounding message bubble. */
+#ml .m-line:has(> .m-wrap > .m > .chat-media),
+#ml .m-line:has(> .m-wrap > .m > .chat-media-wrap){
+  align-items:flex-end;
+}
+#ml .m-line:has(> .m-wrap > .m > .chat-media) .m-wrap,
+#ml .m-line:has(> .m-wrap > .m > .chat-media-wrap) .m-wrap{
+  width:auto;
+  max-width:min(78vw,280px);
+}
+#ml .m:has(> .chat-media),
+#ml .m:has(> .chat-media-wrap){
+  display:block;
+  width:fit-content;
+  max-width:min(78vw,280px);
+  padding:0!important;
+  margin:0!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#ml .m > .chat-media,
+#ml .m > .chat-media-wrap .chat-media{
+  display:block;
+  max-width:min(78vw,280px);
+  max-height:320px;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  object-fit:contain;
+}
+#ml .m-line:has(> .m-wrap > .m > .chat-media) .msg-tools,
+#ml .m-line:has(> .m-wrap > .m > .chat-media-wrap) .msg-tools{
+  margin-top:4px;
+}
+
+/* Keep the app covered until the saved Supabase session has been checked. */
+body.auth-pending #login,
+body.auth-pending #app{visibility:hidden!important}
+body.auth-pending:before{
+  content:"Refa";
+  position:fixed;inset:0;z-index:100000;
+  display:grid;place-items:center;
+  padding-bottom:34px;
+  background:var(--bg,#f5f4ee);
+  color:var(--navy,#344b3b);
+  font:700 30px Outfit,Cairo,sans-serif;
+  letter-spacing:.5px;
+}
+body.auth-pending:after{
+  content:"";
+  position:fixed;z-index:100001;
+  left:calc(50% - 11px);top:calc(50% + 22px);
+  width:22px;height:22px;border:2px solid rgba(113,139,117,.22);
+  border-top-color:var(--mid,#718b75);border-radius:50%;
+  animation:refaBootSpin .75s linear infinite;
+}
+@keyframes refaBootSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){body.auth-pending:after{animation:none}}
+
 </style>
 </head>
-<body>
+<body class="auth-pending">
 
 <section class="screen on" id="login">
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
@@ -1943,7 +2011,44 @@ function isChatThemeMessage(m){return !!parseChatTheme(m)}
 function closeChatThemeChooser(){const el=$('#chatThemeChooser');if(el){el.classList.remove('on');el.setAttribute('aria-hidden','true')}}
 function showChatThemeChooser(){$('#chatThemeAction')?.classList.remove('on');const el=$('#chatThemeChooser');if(el){el.classList.add('on');el.setAttribute('aria-hidden','false')}}
 async function saveSharedChatTheme(theme='botanical-01'){if(!me||!curChat)return;const names={'default':'الافتراضية','botanical-01':'نباتية','ocean-02':'المحيط','sunset-03':'الغروب','lavender-04':'لافندر','midnight-05':'منتصف الليل'};if(!Object.prototype.hasOwnProperty.call(names,theme))return;const body=JSON.stringify({type:'chat_theme',theme,label:names[theme]});const {data,error}=await sb.from('messages').insert({sender_id:me.id,receiver_id:curChat,body}).select().single();if(error){toast(error.message||'تعذّر حفظ سمة المحادثة');return}if(data&&!msgsAll.some(x=>x.id===data.id))msgsAll.unshift(data);closeChatThemeChooser();renderThread();toast('تم تطبيق السمة للطرفين')}
-function initChatThemeGestures(){const ml=$('#ml');if(!ml||ml.dataset.themeGesture)return;ml.dataset.themeGesture='1';let timer=null,holdShown=false;const clear=()=>{if(timer)clearTimeout(timer);timer=null};ml.addEventListener('pointerdown',e=>{clear();holdShown=false;if(e.target.closest('.m,.m-avatar,button,a,input,video,audio'))return;timer=setTimeout(()=>{holdShown=true;$('#chatThemeAction')?.classList.add('on')},560)});ml.addEventListener('pointerup',clear);ml.addEventListener('pointercancel',clear);ml.addEventListener('pointerleave',clear);ml.addEventListener('click',e=>{if(e.target.closest('.m,.m-avatar,button,a,input,video,audio'))return;if(holdShown){holdShown=false;return}const action=$('#chatThemeAction');if(action?.classList.contains('on'))action.classList.remove('on')});ml.addEventListener('contextmenu',e=>{if(!e.target.closest('.m,.m-avatar,button,a,input,video,audio')){e.preventDefault();$('#chatThemeAction')?.classList.add('on')}})}
+function initChatThemeGestures(){
+ const ml=$('#ml');if(!ml||ml.dataset.themeGesture)return;ml.dataset.themeGesture='1';
+ let timer=null,startX=0,startY=0,pointerId=null,holdShown=false,suppressClick=false;
+ const clear=()=>{if(timer){clearTimeout(timer);timer=null}};
+ const isExcluded=e=>!!e.target.closest('.m,.m-avatar,button,a,input,textarea,select,video,audio,[contenteditable="true"]');
+ ml.addEventListener('pointerdown',e=>{
+  clear();holdShown=false;pointerId=e.pointerId;
+  if(!e.isPrimary||isExcluded(e))return;
+  startX=e.clientX;startY=e.clientY;
+  timer=setTimeout(()=>{
+   timer=null;holdShown=true;
+   const action=$('#chatThemeAction');
+   if(action){action.classList.add('on');action.setAttribute('aria-hidden','false')}
+  },650);
+ });
+ ml.addEventListener('pointermove',e=>{
+  if(pointerId!==e.pointerId||!timer)return;
+  if(Math.hypot(e.clientX-startX,e.clientY-startY)>12)clear();
+ });
+ const finish=e=>{
+  if(pointerId!==null&&e.pointerId!==pointerId)return;
+  clear();
+  if(holdShown){suppressClick=true;setTimeout(()=>{suppressClick=false},450)}
+  pointerId=null;
+ };
+ ml.addEventListener('pointerup',finish);
+ ml.addEventListener('pointercancel',finish);
+ ml.addEventListener('pointerleave',e=>{if(pointerId===e.pointerId)finish(e)});
+ ml.addEventListener('click',e=>{
+  if(suppressClick){e.preventDefault();e.stopPropagation();suppressClick=false;return}
+  if(isExcluded(e))return;
+  const action=$('#chatThemeAction');
+  if(action?.classList.contains('on')){action.classList.remove('on');action.setAttribute('aria-hidden','true')}
+ });
+ ml.addEventListener('contextmenu',e=>{
+  if(!isExcluded(e)){e.preventDefault();e.stopPropagation()}
+ });
+}
 function parseChatPayload(body){try{const j=JSON.parse(body);return j&&typeof j==='object'?j:null}catch(_){return null}}
 function isChatReaction(m){const j=parseChatPayload(m&&m.body);return !!(j&&j.type==='chat_reaction')}
 function chatControl(m){const j=parseChatPayload(m&&m.body);return !!(j&&['chat_hide','chat_pin'].includes(j.type))}
@@ -2948,7 +3053,12 @@ $('#svr').onkeydown=e=>{if(e.key==='Enter')svReply()};$('#svr').onfocus=svPause;
 const nl=(navigator.language||'en').slice(0,2);
 setLang(['ar','fr'].includes(nl)?nl:'en');
 sb.auth.onAuthStateChange(async(ev,ss)=>{if(ev==='PASSWORD_RECOVERY'&&ss){await loadMe(ss.user);enter();$('#cperr').textContent='';$('#cpw').classList.add('on')}});
-sb.auth.getSession().then(async({data})=>{if(data.session&&!me){await loadMe(data.session.user);enter()}});
+sb.auth.getSession().then(async({data,error})=>{
+ if(error)console.warn('Session restore:',error.message);
+ if(data&&data.session&&!me){await loadMe(data.session.user);enter()}
+}).catch(error=>{console.warn('Session restore failed:',error)}).finally(()=>{
+ document.body.classList.remove('auth-pending');
+});
 </script>
 </body>
 </html>
