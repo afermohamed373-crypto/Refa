@@ -1626,6 +1626,13 @@ body.auth-pending:after{
 #ml .msg-story-content{width:min(190px,58vw);max-width:none;gap:8px}
 #ml .msg-story-card{width:100%;height:170px;min-height:0;max-height:none;border-radius:14px;padding:0}
 #ml .msg-story-text{padding:0 2px 2px;text-align:start}
+
+/* chat media: never letterbox into the middle of its box; hug the sender's side */
+html[dir=rtl] #ml .m-line.me .chat-media,html[dir=rtl] #ml .m-line.me .giphy-inline{object-position:left center}
+html[dir=rtl] #ml .m-line:not(.me) .chat-media,html[dir=rtl] #ml .m-line:not(.me) .giphy-inline{object-position:right center}
+html[dir=ltr] #ml .m-line.me .chat-media,html[dir=ltr] #ml .m-line.me .giphy-inline{object-position:right center}
+html[dir=ltr] #ml .m-line:not(.me) .chat-media,html[dir=ltr] #ml .m-line:not(.me) .giphy-inline{object-position:left center}
+#ml .m:has(> .chat-media),#ml .m:has(> .chat-media-wrap){text-align:start}
 /* bio / meta text direction */
 #pBio,#pMeta,#upb .pf p{unicode-bidi:plaintext;text-align:start}
 </style>
