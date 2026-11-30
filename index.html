@@ -2018,6 +2018,9 @@ const fcls=id=>(following.has(id)||pendingOut.has(id))?'o':'';
 const ftxt=id=>t(following.has(id)?'unfollow':pendingOut.has(id)?'requested':'follow');
 const isVid=u=>/\.(mp4|webm|mov|m4v|3gp)(\?|$)/i.test(u||'');
 let feedRows=[],reelRows=[],nFile=null,nPreviewObjectUrl=null,nVideoDuration=0,nVideoThumb=null,repostRows=[],repostLoadError=null,reelObserver=null;
+function stopReelPlayback(){document.querySelectorAll('#reels video[data-reel-media]').forEach(v=>{v.pause();try{v.currentTime=0}catch(_){}})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReelPlayback()});
+window.addEventListener('pagehide',stopReelPlayback);
 let activeOtherProfileId=null,otherProfileUser=null,otherProfilePosts=[],otherProfileReposts=[],otherProfileTab='post',otherProfileReels=[],otherProfileViewCounts={},ownProfileViewCounts={};
 const following=new Set(),followers=new Set(),pendingOut=new Set(),blocked=new Set();
 let curPost=null,noteChan=null,repT=null,replyToComment=null,commentPressTimer=null,commentPressFired=false;
@@ -2099,10 +2102,11 @@ function cancelCommentReply(){replyToComment=null;const bar=$('#postViewerReplyi
 async function likeViewerComment(id,button){if(!me){toast('سجّل الدخول أولاً');return}const was=button.classList.contains('liked');button.disabled=true;let r;if(was)r=await sb.from('comment_likes').delete().match({comment_id:id,user_id:me.id});else r=await sb.from('comment_likes').insert({comment_id:id,user_id:me.id});button.disabled=false;if(r.error){toast('تعذّر تسجيل الإعجاب. تأكد من إعداد جدول comment_likes في Supabase.');console.error(r.error);return}await renderPostViewerComments(curPost)}
 async function reportViewerComment(el){if(!me)return;const id=el.dataset.commentId,uid=el.dataset.commentUser,body=el.dataset.commentBody||'';if(!id||uid===me.id)return;if(!await askConfirm('هل تريد الإبلاغ عن هذا التعليق؟'))return;const {error}=await sb.from('reports').insert({reporter_id:me.id,target_user_id:uid,post_id:curPost,reason:'other',details:'بلاغ عن تعليق ('+id+'): '+body.slice(0,350)});if(error){toast(error.message);return}toast(t('reportedDone'))}
 async function addViewerComment(){const input=$('#postViewerInput'),v=input&&input.value.trim();if(!v||!curPost||!me)return;input.value='';const row={post_id:curPost,user_id:me.id,body:v};if(replyToComment)row.parent_id=replyToComment;const {error}=await sb.from('comments').insert(row);if(error){toast(error.message);input.value=v;return}cancelCommentReply();await renderPostViewerComments(curPost);bumpCm(1)}
-function closeGridPost(){const box=$('#postViewer');if(box)box.classList.remove('on')}
+function closeGridPost(){const box=$('#postViewer');if(box){box.querySelectorAll('video,audio').forEach(media=>{media.pause();try{media.currentTime=0}catch(_){};media.removeAttribute('src');media.load()});box.classList.remove('on')}}
 async function loadCounts(){if(!me)return;const [a,b,c]=await Promise.all([sb.from('follows').select('following_id,status').eq('follower_id',me.id),sb.from('follows').select('follower_id,status').eq('following_id',me.id),sb.from('blocks').select('blocked_id').eq('blocker_id',me.id)]);following.clear();followers.clear();pendingOut.clear();blocked.clear();(a.data||[]).forEach(r=>(r.status==='pending'?pendingOut:following).add(r.following_id));(b.data||[]).forEach(r=>{if(r.status!=='pending')followers.add(r.follower_id)});(c.data||[]).forEach(r=>blocked.add(r.blocked_id));renderProfile();renderSearch();renderSet()}
 async function openUser(id){
 if(!me)return;if(id===me.id){tab('profile');return}
+stopReelPlayback();
 $$('.ov').forEach(o=>o.classList.remove('on'));$('#up').classList.add('on');$('#upb').innerHTML='<div class="note">…</div>';
 activeOtherProfileId=id;otherProfileTab='post';otherProfileUser=null;otherProfilePosts=[];otherProfileReposts=[];otherProfileReels=[];otherProfileViewCounts={};
 const [p,ps,a,b]=await Promise.all([
@@ -2414,7 +2418,7 @@ function bumpCm(d){const p=feedRows.find(r=>r.id===curPost);if(p){const n=Math.m
 async function addCm(){const v=$('#ci').value.trim();if(!v||!curPost||!me)return;$('#ci').value='';const {error}=await sb.from('comments').insert({post_id:curPost,user_id:me.id,body:v});if(error){toast(error.message);$('#ci').value=v;return}bumpCm(1);renderCm()}
 let sharedPostHandled=false;function openSharedPostIfAny(){if(sharedPostHandled||!me)return;const id=new URLSearchParams(location.search).get('post');if(!id)return;sharedPostHandled=true;setTimeout(()=>openGridPost(id),450)}
 function enter(){$('#login').classList.remove('on');$('#app').classList.add('on');renderStories();openSharedPostIfAny()}
-function tab(x){tabNow=x;if(x==='search')doSearch();if(x==='home'&&me){loadFeed();loadStories()}$$('.pg').forEach(p=>p.classList.toggle('on',p.id===x));$$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===x));$$('.ov').forEach(o=>o.classList.remove('on'))}
+function tab(x){if(x!=='reels')stopReelPlayback();if($('#postViewer')?.classList.contains('on'))closeGridPost();tabNow=x;if(x==='search')doSearch();if(x==='home'&&me){loadFeed();loadStories()}$$('.pg').forEach(p=>p.classList.toggle('on',p.id===x));$$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===x));$$('.ov').forEach(o=>o.classList.remove('on'))}
 
 /* Refa custom confirm dialog (replaces native confirm) */
 function askConfirm(message,okLabel,cancelLabel){
