@@ -2125,6 +2125,37 @@ body.auth-pending:after{
   }
 }
 
+
+/* Desktop profile: avatar overlaps the cover by half, like mobile */
+@media (min-width:900px){
+  #profile .pf>.big,
+  #upb>.pf>.big{
+    position:relative!important;
+    top:auto!important;
+    left:auto!important;
+    right:auto!important;
+    width:150px!important;
+    height:150px!important;
+    margin:-75px 0 0!important;
+    align-self:start!important;
+    z-index:5!important;
+  }
+  #profile .pf>h2,
+  #upb .pf>h2,
+  #profile #pNick,
+  #upb .pf>p:first-of-type{
+    padding-left:0!important;
+    padding-right:0!important;
+  }
+}
+@media (min-width:900px) and (max-width:1150px){
+  #profile .pf>.big,
+  #upb>.pf>.big{
+    width:122px!important;
+    height:122px!important;
+    margin-top:-61px!important;
+  }
+}
 </style>
 </head>
 <body class="auth-pending">
