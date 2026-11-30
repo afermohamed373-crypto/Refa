@@ -1754,6 +1754,132 @@ body.auth-pending:after{
   #profile>.grid{gap:3px!important;padding-inline:5px!important}
 }
 
+
+/* Refa Cover Studio — contemporary editor skin (keeps existing controls and behavior) */
+#coverEditorModal{
+  align-items:center!important;
+  justify-content:center!important;
+  padding:clamp(0px,2.5vw,24px)!important;
+  background:transparent!important;
+}
+#coverEditorModal .cover-edit-backdrop{
+  background:rgba(5,12,9,.78)!important;
+  backdrop-filter:blur(16px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(125%)!important;
+}
+#coverEditorModal .cover-edit-sheet{
+  width:min(100%,760px)!important;
+  height:min(92dvh,900px)!important;
+  max-height:92dvh!important;
+  border:1px solid rgba(255,255,255,.13)!important;
+  border-radius:28px!important;
+  background:var(--card)!important;
+  box-shadow:0 30px 100px rgba(0,0,0,.42)!important;
+  animation:coverStudioIn .24s cubic-bezier(.2,.8,.2,1) both!important;
+}
+@keyframes coverStudioIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+#coverEditorModal .cover-edit-head{
+  flex:none!important;
+  padding:18px 22px!important;
+  border-bottom:1px solid var(--ln)!important;
+  background:var(--card)!important;
+}
+#coverEditorModal .cover-edit-head b{font-size:17px!important;letter-spacing:-.2px}
+#coverEditorModal .cover-edit-head small{font-size:11px!important;line-height:1.5}
+#coverEditorModal .cover-edit-head button{
+  width:40px!important;height:40px!important;border-radius:14px!important;
+  font-size:22px!important;background:var(--bg)!important;
+  transition:transform .18s ease,background .18s ease!important;
+}
+#coverEditorModal .cover-edit-head button:active{transform:scale(.93)}
+#coverEditorModal .cover-edit-body{
+  flex:1!important;min-height:0!important;overflow:auto!important;
+  padding:18px 22px calc(18px + env(safe-area-inset-bottom))!important;
+  gap:14px!important;background:var(--bg)!important;
+  display:flex!important;flex-direction:column!important;
+}
+#coverEditorModal .cover-edit-preview{
+  order:1!important;flex:none!important;width:100%!important;
+  aspect-ratio:16/7!important;min-height:180px!important;max-height:360px!important;
+  border:1px solid rgba(255,255,255,.12)!important;border-radius:22px!important;
+  background:radial-gradient(ellipse at 50% 40%,#273b32,#101914 72%)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.13)!important;
+}
+#coverEditorModal .cover-edit-preview img,
+#coverEditorModal .cover-edit-preview video{object-fit:cover!important}
+#coverEditorModal .cover-preview-tag{
+  position:absolute!important;left:12px!important;right:12px!important;bottom:12px!important;
+  width:max-content!important;max-width:calc(100% - 24px)!important;margin:auto!important;
+  padding:7px 12px!important;border:1px solid rgba(255,255,255,.18)!important;
+  border-radius:30px!important;background:rgba(8,15,12,.58)!important;
+  color:#fff!important;font-size:10px!important;backdrop-filter:blur(12px)!important;
+}
+#coverEditorModal .cover-media-pick{
+  order:2!important;align-self:flex-start!important;width:auto!important;min-height:42px!important;
+  padding:0 16px!important;border:1px solid var(--ln)!important;border-radius:13px!important;
+  background:var(--card)!important;color:var(--mid)!important;font-size:12px!important;
+  box-shadow:0 3px 12px rgba(25,45,32,.05)!important;
+}
+#coverEditorModal .cover-media-pick:active{transform:scale(.98)}
+#coverEditorModal .cover-edit-fileinfo{
+  order:3!important;text-align:start!important;padding:0 3px!important;
+  font-size:10px!important;line-height:1.5!important;
+}
+#coverEditorModal .cover-clip-box{
+  order:4!important;padding:15px 16px!important;border:1px solid var(--ln)!important;
+  border-radius:18px!important;background:var(--card)!important;gap:10px!important;
+}
+#coverEditorModal .cover-edit-controls{
+  order:5!important;padding:16px!important;border:1px solid var(--ln)!important;
+  border-radius:20px!important;background:var(--card)!important;
+  box-shadow:0 5px 18px rgba(25,45,32,.045)!important;gap:13px!important;
+}
+#coverEditorModal .cover-edit-label{font-size:12px!important}
+#coverEditorModal .cover-edit-controls label{
+  display:grid!important;grid-template-columns:116px minmax(0,1fr)!important;
+  align-items:center!important;gap:12px!important;font-size:11px!important;
+}
+#coverEditorModal .cover-edit-controls input,
+#coverEditorModal .cover-clip-box input{accent-color:var(--mid)!important;cursor:pointer!important}
+#coverEditorModal input[type=range]{height:24px!important;margin:0!important}
+#coverEditorModal .cover-edit-actions{gap:10px!important}
+#coverEditorModal .cover-edit-actions button{
+  min-height:44px!important;padding:9px 14px!important;border:1px solid var(--ln)!important;
+  border-radius:13px!important;background:var(--bg)!important;color:var(--tx)!important;
+  font-size:11px!important;font-weight:700!important;transition:background .18s ease,transform .18s ease!important;
+}
+#coverEditorModal .cover-edit-actions button:active{transform:scale(.97)}
+#coverEditorModal .cover-edit-actions button[aria-pressed=true]{
+  background:rgba(113,143,120,.17)!important;border-color:var(--mid)!important;color:var(--mid)!important;
+}
+#coverEditorModal .cover-remove-btn{
+  order:6!important;align-self:flex-start!important;width:auto!important;min-height:40px!important;
+  padding:8px 14px!important;border:1px solid rgba(214,107,118,.24)!important;
+  border-radius:12px!important;background:rgba(214,107,118,.07)!important;
+  font-size:11px!important;
+}
+#coverEditorModal .cover-media-save{
+  order:7!important;position:sticky!important;bottom:0!important;flex:none!important;
+  min-height:52px!important;margin-top:2px!important;border-radius:16px!important;
+  background:linear-gradient(120deg,#789b80,#3e614a)!important;
+  box-shadow:0 8px 20px rgba(62,97,74,.2)!important;font-size:13px!important;
+}
+#coverEditorModal .cover-media-save:disabled{opacity:.48!important;box-shadow:none!important}
+@media(max-width:600px){
+  #coverEditorModal{padding:0!important;align-items:stretch!important}
+  #coverEditorModal .cover-edit-sheet{
+    width:100%!important;height:100dvh!important;max-height:100dvh!important;
+    border-radius:0!important;border:0!important;
+  }
+  #coverEditorModal .cover-edit-head{padding:calc(12px + env(safe-area-inset-top)) 17px 13px!important}
+  #coverEditorModal .cover-edit-body{padding:14px 15px calc(14px + env(safe-area-inset-bottom))!important;gap:12px!important}
+  #coverEditorModal .cover-edit-preview{aspect-ratio:16/8!important;min-height:170px!important;max-height:270px!important;border-radius:19px!important}
+  #coverEditorModal .cover-edit-controls{padding:14px!important}
+  #coverEditorModal .cover-edit-controls label{grid-template-columns:100px minmax(0,1fr)!important;gap:8px!important}
+  #coverEditorModal .cover-edit-actions button{min-height:42px!important}
+}
+@media(prefers-reduced-motion:reduce){#coverEditorModal .cover-edit-sheet{animation:none!important}}
+
 </style>
 </head>
 <body class="auth-pending">
