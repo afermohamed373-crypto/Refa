@@ -1977,29 +1977,34 @@ body.auth-pending:after{
 }
 
 
-/* Profile identity row: keep the display name beside the avatar, never underneath it */
-#profile .pf h2,
-#upb .pf h2{
-  box-sizing:border-box!important;
-  min-height:34px!important;
-  padding-left:clamp(122px,25vw,166px)!important;
-  margin:0 0 3px!important;
-  display:flex!important;
-  align-items:center!important;
-  text-align:start!important;
-  overflow-wrap:anywhere!important;
-}
-#profile #pNick,
-#upb .pf>p:first-of-type{
-  box-sizing:border-box!important;
-  padding-left:clamp(122px,25vw,166px)!important;
-  min-height:20px;
-  margin:0 0 8px!important;
-  text-align:start!important;
-}
-@media(max-width:380px){
-  #profile .pf h2,#upb .pf h2{padding-left:116px!important;font-size:clamp(17px,5vw,21px)!important}
-  #profile #pNick,#upb .pf>p:first-of-type{padding-left:116px!important}
+/* Profile identity: keep the name in the column directly beside the avatar in every language */
+@media(max-width:899px){
+  #profile>.pf,#upb>.pf{
+    display:grid!important;
+    grid-template-columns:clamp(104px,29vw,132px) minmax(0,1fr)!important;
+    grid-template-areas:"avatar name" "avatar nick" "bio bio" "meta meta" "stats stats" "edit edit"!important;
+    column-gap:12px!important;row-gap:3px!important;align-items:center!important;
+    text-align:start!important;
+  }
+  #profile>.pf>.big,#upb>.pf>.big{
+    grid-area:avatar!important;justify-self:start!important;align-self:start!important;
+    width:clamp(96px,27vw,124px)!important;height:clamp(96px,27vw,124px)!important;
+    margin-top:calc(-1 * clamp(42px,12vw,62px))!important;
+  }
+  #profile>.pf>h2,#upb>.pf>h2{
+    grid-area:name!important;min-width:0!important;width:100%!important;
+    min-height:34px!important;padding:0!important;margin:0!important;
+    display:flex!important;align-items:center!important;justify-content:flex-start!important;
+    text-align:start!important;overflow-wrap:anywhere!important;font-size:clamp(17px,4.8vw,22px)!important;
+  }
+  #profile>.pf>#pNick,#upb>.pf>p:first-of-type{
+    grid-area:nick!important;min-width:0!important;width:100%!important;
+    padding:0!important;margin:0!important;text-align:start!important;overflow-wrap:anywhere!important;
+  }
+  #profile>.pf>#pBio,#upb>.pf>p[dir=auto]:not(:first-of-type){grid-area:bio!important;width:100%!important;margin:10px 0 2px!important}
+  #profile>.pf>#pMeta{grid-area:meta!important;width:100%!important;margin:0!important}
+  #profile>.pf>.stats,#upb>.pf>.stats{grid-area:stats!important;width:100%!important}
+  #profile>.pf>#editBtn{grid-area:edit!important;width:100%!important}
 }
 </style>
 </head>
@@ -2376,7 +2381,7 @@ function renderHomeCopy(){const words={
  suggestedAccounts:['Suggested accounts','حسابات مقترحة','Suggestions'],
  discover:['Discover','اكتشف','Découvrir']
 };const ix={en:0,ar:1,fr:2}[L]??0;$$('[data-home-copy]').forEach(el=>{const v=words[el.dataset.homeCopy];if(v)el.textContent=v[ix]})}
-function setLang(l){L=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';$$('[data-lg]').forEach(b=>b.classList.toggle('on',b.dataset.lg===l));
+function setLang(l){if(!['ar','en','fr'].includes(l))l='en';L=l;try{localStorage.setItem('refa_language',l)}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';$$('[data-lg]').forEach(b=>b.classList.toggle('on',b.dataset.lg===l));
 $$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));renderHomeCopy();renderAll()}
 function fillReasons(){$('#rreason').innerHTML=['spam','harassment','sexual','violence','fake','other'].map(k=>`<option value="${k}">${t('r_'+k)}</option>`).join('')}
 function renderAll(){renderHomeCopy();fillReasons();renderFeed();renderReels();renderChats();$('#gd').innerHTML=[['','pnone'],['m','male'],['f','female']].map(o=>`<option value="${o[0]}" ${P.gd===o[0]?'selected':''}>${t(o[1])}</option>`).join('');renderStories();renderNotes();renderSearch();renderProfile();renderSet();
@@ -3546,8 +3551,9 @@ $('#giphyQuery').onkeydown=e=>{if(e.key==='Enter')giphyFetch(giphyKind,$('#giphy
 $('#chatSearchInput')?.addEventListener('input',filterChatSearch);$('#mi')?.addEventListener('input',notifyChatTyping);$('#q').oninput=()=>{clearTimeout(deb);deb=setTimeout(doSearch,300)};$('#vu').oninput=()=>{clearTimeout(deb);deb=setTimeout(renderAdm,300)};$('#ci').onkeydown=e=>{if(e.key==='Enter')addCm()};$('#postViewerInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addViewerComment()}});$('#tm').src=$('.logo img').src;const navBrandLogo=$('#navBrandLogo');if(navBrandLogo)navBrandLogo.src=$('.logo img').src;const themePreview=$('#chatThemePreview');if(themePreview)themePreview.style.backgroundImage=`url("${CHAT_BOTANICAL_BG}")`;
 $('#mi').onkeydown=e=>{if(e.key==='Enter')sendMsg()};
 $('#svr').onkeydown=e=>{if(e.key==='Enter')svReply()};$('#svr').onfocus=svPause;$('#svr').onblur=()=>{if($('#sv').classList.contains('on'))svShow()};
+let savedLang='';try{savedLang=localStorage.getItem('refa_language')||''}catch(e){}
 const nl=(navigator.language||'en').slice(0,2);
-setLang(['ar','fr'].includes(nl)?nl:'en');
+setLang(['ar','en','fr'].includes(savedLang)?savedLang:(['ar','fr'].includes(nl)?nl:'en'));
 sb.auth.onAuthStateChange(async(ev,ss)=>{if(ev==='PASSWORD_RECOVERY'&&ss){await loadMe(ss.user);enter();$('#cperr').textContent='';$('#cpw').classList.add('on')}});
 sb.auth.getSession().then(async({data,error})=>{
  if(error)console.warn('Session restore:',error.message);
