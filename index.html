@@ -3155,7 +3155,7 @@ else if(c('#postViewerCancelReply'))cancelCommentReply();
 else if(c('#postViewerForm')){e.preventDefault();addViewerComment()}
 else if(x.id==='postViewer'){closeGridPost()}
 else if(b=c('[data-dp]')){if(await askConfirm(t('delAsk'))){{const {error:dErr}=await sbDeleteChecked(sb.from('posts').delete().eq('id',b.dataset.dp));if(dErr){toast(dErr.message);return}}loadMyPosts();loadFeed();if($('#up').classList.contains('on'))$('#up').classList.remove('on');if($('#rpts').classList.contains('on'))renderReports()}}
-else if(b=c('#grid [data-id], #upb .grid [data-id]')){if(!b.querySelector('[data-dp]')&&!b.querySelector('[data-unrepost]'))openGridPost(b.dataset.id)}
+else if(b=c('#grid [data-id], #upb .grid [data-id]')){if(b.dataset.id)openGridPost(b.dataset.id)}
 else if(b=c('[data-cdel]')){{const {error:dErr}=await sbDeleteChecked(sb.from('comments').delete().eq('id',b.dataset.cdel));if(dErr){toast(dErr.message);return}}bumpCm(-1);renderCm()}
 else if(b=c('[data-pid]')){if(!me)return;const id=b.dataset.pid,p=feedRows.find(r=>r.id===id);if(!p)return;const liked=p.likes.some(l=>l.user_id===me.id);if(liked){await sb.from('likes').delete().match({post_id:id,user_id:me.id});p.likes=p.likes.filter(l=>l.user_id!==me.id)}else{await sb.from('likes').insert({post_id:id,user_id:me.id});p.likes.push({user_id:me.id})}renderFeed()}
 else if(b=c('.lk')){b.textContent=b.textContent==='♡'?'♥':'♡'}
