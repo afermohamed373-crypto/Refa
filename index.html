@@ -1669,6 +1669,91 @@ body.auth-pending:after{
  #profile .grid>div{border-radius:12px}
 }
 
+
+
+/* Final profile refinement: compact, responsive tabs and a consistent media grid */
+#profile{isolation:isolate}
+#profile>.ptabs{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  margin:14px clamp(10px,2.5vw,26px) 10px!important;
+  padding:7px!important;
+  border:1px solid var(--ln)!important;
+  border-radius:17px!important;
+  background:var(--bg)!important;
+}
+#profile>.ptabs>button{
+  min-width:0!important;
+  max-width:none!important;
+  flex:initial!important;
+  min-height:58px!important;
+  padding:8px 4px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  border:1px solid transparent!important;
+  border-radius:12px!important;
+  background:transparent!important;
+  color:var(--mu)!important;
+  font-size:clamp(9px,1.1vw,12px)!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+  box-shadow:none!important;
+}
+#profile>.ptabs>button svg{width:20px!important;height:20px!important;flex:none!important}
+#profile>.ptabs>button span{display:block!important;margin:0!important;font-size:inherit!important;line-height:1.25!important}
+#profile>.ptabs>button.on{
+  border-color:color-mix(in srgb,var(--mid) 35%,var(--ln))!important;
+  background:var(--card)!important;
+  color:var(--mid)!important;
+  box-shadow:0 3px 11px rgba(30,65,45,.10)!important;
+}
+#profile>.grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:clamp(4px,1.1vw,10px)!important;
+  width:100%!important;
+  max-width:1160px!important;
+  margin:0 auto!important;
+  padding:10px clamp(8px,2vw,22px) 8px!important;
+}
+#profile>.grid>div{
+  position:relative!important;
+  min-width:0!important;
+  aspect-ratio:1/1!important;
+  border-radius:clamp(7px,1vw,13px)!important;
+  overflow:hidden!important;
+  background:var(--bg)!important;
+}
+#profile>.grid>div>img,#profile>.grid>div>video{
+  display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;
+}
+#profile>.grid>div>.dx{
+  position:absolute!important;z-index:4!important;top:7px!important;inset-inline-end:7px!important;
+  width:30px!important;height:30px!important;display:grid!important;place-items:center!important;
+  padding:0!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:10px!important;
+  background:rgba(8,13,20,.62)!important;color:#fff!important;backdrop-filter:blur(7px)!important;
+}
+#profile>.grid>div>i{z-index:2!important}
+#profile>.grid .reel-count{z-index:3!important}
+#profile>#pnote{max-width:1080px;margin:14px auto 24px!important;padding:20px!important}
+@media(min-width:900px){
+  #profile>.ptabs{max-width:940px!important;margin:18px auto 12px!important;grid-template-columns:repeat(4,minmax(150px,1fr))!important}
+  #profile>.ptabs>button{flex-direction:row!important;gap:9px!important;min-height:62px!important;font-size:13px!important}
+  #profile>.ptabs>button svg{width:22px!important;height:22px!important}
+  #profile>.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;padding:14px 26px 10px!important}
+}
+@media(max-width:360px){
+  #profile>.ptabs{gap:4px!important;margin-inline:7px!important;padding:5px!important}
+  #profile>.ptabs>button{font-size:8px!important;min-height:52px!important}
+  #profile>.ptabs>button svg{width:18px!important;height:18px!important}
+  #profile>.grid{gap:3px!important;padding-inline:5px!important}
+}
+
 </style>
 </head>
 <body class="auth-pending">
