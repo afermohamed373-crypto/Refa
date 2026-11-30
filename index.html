@@ -1976,6 +1976,31 @@ body.auth-pending:after{
   #profile>.grid>div,#upb .other-profile-grid>div,#profile>.ptabs>button,#upb .other-profile-tabs button{transition:none!important}
 }
 
+
+/* Profile identity row: keep the display name beside the avatar, never underneath it */
+#profile .pf h2,
+#upb .pf h2{
+  box-sizing:border-box!important;
+  min-height:34px!important;
+  padding-left:clamp(122px,25vw,166px)!important;
+  margin:0 0 3px!important;
+  display:flex!important;
+  align-items:center!important;
+  text-align:start!important;
+  overflow-wrap:anywhere!important;
+}
+#profile #pNick,
+#upb .pf>p:first-of-type{
+  box-sizing:border-box!important;
+  padding-left:clamp(122px,25vw,166px)!important;
+  min-height:20px;
+  margin:0 0 8px!important;
+  text-align:start!important;
+}
+@media(max-width:380px){
+  #profile .pf h2,#upb .pf h2{padding-left:116px!important;font-size:clamp(17px,5vw,21px)!important}
+  #profile #pNick,#upb .pf>p:first-of-type{padding-left:116px!important}
+}
 </style>
 </head>
 <body class="auth-pending">
