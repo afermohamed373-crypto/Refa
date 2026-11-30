@@ -2070,6 +2070,61 @@ body.auth-pending:after{
   html[dir="ltr"] #upb .pf>h2,html[dir="ltr"] #upb .pf>p{text-align:left!important}
 }
 
+
+/* Final mobile profile balance: grid provides the avatar offset; text must not add a second offset */
+@media (max-width:899px){
+  #profile .pf,
+  #upb .pf{
+    grid-template-columns:clamp(112px,23vw,160px) minmax(0,1fr)!important;
+    grid-template-areas:
+      "avatar name"
+      "avatar nick"
+      "bio bio"
+      "meta meta"
+      "stats stats"
+      "edit edit"!important;
+    column-gap:14px!important;
+    row-gap:5px!important;
+    align-items:center!important;
+  }
+  #profile .pf>h2,#upb .pf>h2,
+  #profile #pNick,#upb .pf>p:first-of-type{
+    padding-left:0!important;
+    padding-right:0!important;
+    min-width:0!important;
+    width:auto!important;
+    margin-inline:0!important;
+  }
+  #profile .pf>p:nth-of-type(2),#upb .pf>p:nth-of-type(2){
+    grid-column:1/-1!important;
+    width:100%!important;
+    margin:8px 0 2px!important;
+    text-align:start!important;
+    font-size:13px!important;
+    line-height:1.55!important;
+  }
+  #profile .pf>p:nth-of-type(3),#upb .pf>p:nth-of-type(3){
+    grid-column:1/-1!important;
+    width:100%!important;
+    text-align:start!important;
+    margin:0 0 5px!important;
+  }
+  #profile .pf>.stats,#upb .pf>.stats{
+    display:flex!important;
+    width:100%!important;
+    gap:8px!important;
+    justify-content:stretch!important;
+  }
+  #profile .pf>.stats>div,#upb .pf>.stats>div{
+    flex:1 1 0!important;
+    min-width:0!important;
+    width:0!important;
+    box-sizing:border-box!important;
+    text-align:center!important;
+    padding:12px 5px!important;
+  }
+}
+
 </style>
 </head>
 <body class="auth-pending">
