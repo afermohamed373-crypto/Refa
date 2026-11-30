@@ -2009,6 +2009,17 @@ body.auth-pending:after{
 @media (max-width:899px){
   #profile .pf>.big,#upb>.pf>.big{margin-top:-36px!important}
 }
+
+
+/* Correct avatar overlap using its actual absolute-position offset (mobile only).
+   The previous margin adjustment could not move an absolutely positioned avatar. */
+@media (max-width:899px){
+  #profile .pf>.big,
+  #upb .pf>.big{
+    top:calc(clamp(-80px, -11.5vw, -56px) + 70px)!important;
+    margin-top:0!important;
+  }
+}
 </style>
 </head>
 <body class="auth-pending">
