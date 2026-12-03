@@ -2456,7 +2456,7 @@ body.auth-pending:after{
 <script>
 const REFA_SUPABASE_URL='https://hnpsqjmkyuxrssgmbwad.supabase.co',REFA_SUPABASE_KEY='sb_publishable_4iQYNEKrdE8JkiA0ZdGSgQ_uCcokAzE';
 const REFA_AUTH_REDIRECT_URL=window.location.origin+window.location.pathname;
-const sb=supabase.createClient(REFA_SUPABASE_URL,REFA_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'pkce'}});let me=null,peopleRes=[],deb;
+const sb=supabase.createClient(REFA_SUPABASE_URL,REFA_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});let me=null,peopleRes=[],deb;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* Refa network-image cache + loading placeholder + graceful error state */
@@ -3715,7 +3715,7 @@ if(!c('.lang'))$('#lm').classList.add('hide');
 if(c('#gl'))$('#lm').classList.toggle('hide');
 else if(b=c('[data-lg]')){setLang(b.dataset.lg);$('#lm').classList.add('hide')}
 else if(c('#go'))login();
-else if(b=c('[data-go]')){if(b.dataset.go==='google'){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:REFA_AUTH_REDIRECT_URL}});if(error){$('#err').textContent=error.message;toast(error.message)}}else toast(t('soon'))}
+else if(b=c('[data-go]')){if(b.dataset.go==='google'){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0].split('?')[0]}});if(error){$('#err').textContent=error.message;toast(error.message)}}else toast(t('soon'))}
 else if(b=c('[data-g]'))showG(b.dataset.g);
 else if(c('#doSign'))signup();
 else if(c('#doReset')){const em=$('#fe').value.trim();if(!em)toast(t('errFill'));else{const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:REFA_AUTH_REDIRECT_URL});toast(r.error?r.error.message:t('resetSent'));if(!r.error)showG('lgp')}}
@@ -3993,6 +3993,20 @@ try{
  if(authUrlError){const authErrorBox=$('#err');if(authErrorBox)authErrorBox.textContent=authUrlError}
 }catch(_){ }
 
+const googleLoginButton=document.querySelector('[data-go="google"]');
+if(googleLoginButton)googleLoginButton.addEventListener('click',async e=>{
+ e.preventDefault();e.stopImmediatePropagation();
+ googleLoginButton.disabled=true;
+ const box=$('#err');if(box)box.textContent='';
+ try{
+  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0].split('?')[0]}});
+  if(error)throw error;
+ }catch(error){
+  console.error('Refa Google sign-in:',error);
+  if(box)box.textContent=error.message||'تعذّر بدء تسجيل الدخول عبر Google.';
+  googleLoginButton.disabled=false;
+ }
+});
 sb.auth.onAuthStateChange((ev,ss)=>{
  if(!ss)return;
  if(ev==='PASSWORD_RECOVERY'){
@@ -4004,32 +4018,14 @@ sb.auth.onAuthStateChange((ev,ss)=>{
  }
 });
 
-// Handle the PKCE callback explicitly before revealing the login screen.
-(async()=>{
- try{
-  const params=new URLSearchParams(location.search);
-  const oauthCode=params.get('code');
-  if(oauthCode){
-   const {data,error}=await sb.auth.exchangeCodeForSession(oauthCode);
-   if(error)throw error;
-   if(!data||!data.session)throw new Error('تم تأكيد Google لكن لم تُستعد جلسة الدخول. أعد المحاولة.');
-   await refaOpenAuthenticatedSession(data.session);
-   params.delete('code');
-   const cleanQuery=params.toString();
-   history.replaceState(history.state,'',location.pathname+(cleanQuery?'?'+cleanQuery:'')+location.hash);
-  }else{
-   const {data,error}=await sb.auth.getSession();
-   if(error)throw error;
-   if(data&&data.session)await refaOpenAuthenticatedSession(data.session);
-  }
- }catch(error){
-  console.error('Refa authentication startup:',error);
-  const box=$('#err');
-  if(box)box.textContent=error.message||'تعذّر استعادة جلسة الدخول. حاول تسجيل الدخول مجدداً.';
- }finally{
-  document.body.classList.remove('auth-pending');
- }
-})();
+// Restore Supabase's built-in OAuth callback handling, as in the last known working version.
+sb.auth.getSession().then(async({data,error})=>{
+ if(error)throw error;
+ if(data&&data.session)await refaOpenAuthenticatedSession(data.session);
+}).catch(error=>{
+ console.error('Refa authentication startup:',error);
+ const box=$('#err');if(box)box.textContent=error.message||'تعذّر استعادة جلسة الدخول. حاول تسجيل الدخول مجدداً.';
+}).finally(()=>document.body.classList.remove('auth-pending'));;
 </script>
 </body>
 </html>
