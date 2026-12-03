@@ -3954,16 +3954,35 @@ try{
 }
 setLang(initialLang);
 
-// Process OAuth sessions after the Supabase auth callback has released its internal lock.
+// Open the app as soon as Supabase confirms a valid session.
+// Profile and feed hydration happens after the authenticated screen is visible.
 let refaAuthSessionJob=null;
+let refaAuthSessionUserId=null;
 async function refaOpenAuthenticatedSession(session){
  const user=session&&session.user;
  if(!user)return;
- if(refaAuthSessionJob)await refaAuthSessionJob;
+ if(refaAuthSessionJob&&refaAuthSessionUserId===user.id)return refaAuthSessionJob;
  if(me&&me.id===user.id&&$('#app').classList.contains('on'))return;
- const job=(async()=>{await loadMe(user);enter()})();
+ const job=(async()=>{
+  me=user;
+  enter();
+  try{
+   await loadMe(user);
+   enter();
+  }catch(error){
+   console.error('Refa account data loading:',error);
+   enter();
+   toast('تم تسجيل الدخول، لكن تعذّر تحميل بعض بيانات الحساب. أعد تحديث الصفحة إذا لم تظهر البيانات.');
+  }
+ })();
  refaAuthSessionJob=job;
- try{await job}finally{if(refaAuthSessionJob===job)refaAuthSessionJob=null}
+ refaAuthSessionUserId=user.id;
+ try{await job}finally{
+  if(refaAuthSessionJob===job){
+   refaAuthSessionJob=null;
+   refaAuthSessionUserId=null;
+  }
+ }
 }
 
 // Supabase returns OAuth failures in the URL; show the real reason instead of silently returning to login.
