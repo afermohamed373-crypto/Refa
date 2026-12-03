@@ -3955,15 +3955,35 @@ try{
 setLang(initialLang);
 
 let authActivationPromise=null;
+let authActivationUserId=null;
 async function activateAuthenticatedUser(user){
  if(!user)return;
  if(me&&me.id===user.id&&$('#app').classList.contains('on'))return;
  if(authActivationPromise)return authActivationPromise;
- authActivationPromise=(async()=>{
-  try{await loadMe(user);enter();document.body.classList.remove('auth-pending')}
-  catch(error){console.error('Refa sign-in activation failed:',error);me=null;$('#login').classList.add('on');$('#app').classList.remove('on');toast('تم تسجيل الدخول لكن تعذّر تحميل بيانات الحساب. تحقق من الاتصال ثم أعد المحاولة.')}
+ const job=(async()=>{
+  // A confirmed Supabase session means the user is signed in.
+  // Show the app first; profile/feed loading must not send the user back to login.
+  me=user;
+  enter();
+  document.body.classList.remove('auth-pending');
+  try{
+   await loadMe(user);
+   enter();
+  }catch(error){
+   console.error('Refa account data loading:',error);
+   me=user;
+   enter();
+   toast('تم تسجيل الدخول، لكن تعذّر تحميل بعض بيانات الحساب. تحقق من الاتصال ثم أعد تحميل الصفحة.');
+  }
  })();
- try{return await authActivationPromise}finally{authActivationPromise=null}
+ authActivationPromise=job;
+ authActivationUserId=user.id;
+ try{return await job}finally{
+  if(authActivationPromise===job){
+   authActivationPromise=null;
+   authActivationUserId=null;
+  }
+ }
 }
 sb.auth.onAuthStateChange((ev,ss)=>{
  if((ev==='SIGNED_IN'||ev==='INITIAL_SESSION')&&ss?.user){
