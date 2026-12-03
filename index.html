@@ -2156,6 +2156,46 @@ body.auth-pending:after{
     margin-top:-61px!important;
   }
 }
+
+/* Refa Explore: real discovery grid, people results, and hashtag browsing */
+#search{padding:0 0 26px;min-width:0}
+#search>.sb{position:sticky;top:0;z-index:4;width:calc(100% - 28px);margin:14px 14px 10px;background:var(--card);box-shadow:0 5px 18px rgba(30,55,40,.06)}
+#search>.chips{position:sticky;top:59px;z-index:3;padding:5px 14px 12px;background:var(--bg);border-bottom:1px solid var(--ln)}
+.explore-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 16px 11px}
+.explore-intro span{font-size:9px;letter-spacing:1.5px;font-weight:800;color:var(--mid)}
+.explore-intro h2{font-size:21px;letter-spacing:-.35px;margin-top:3px}
+.explore-intro p{font-size:11px;color:var(--mu);margin-top:4px;line-height:1.55}
+.explore-section-title{padding:16px 16px 9px;font-size:13px;font-weight:800;letter-spacing:.1px}
+.explore-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:0 3px}
+.explore-tile{position:relative;display:block;min-width:0;aspect-ratio:1;border:0;border-radius:5px;overflow:hidden;padding:0;background:var(--ln);cursor:pointer;text-align:start}
+.explore-tile>img,.explore-tile>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.explore-tile-kind{position:absolute;top:8px;inset-inline-end:8px;width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:rgba(8,18,14,.5);color:#fff;backdrop-filter:blur(8px)}
+.explore-tile-kind svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7}
+.explore-tile-shade{position:absolute;inset:35% 0 0;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:9px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;opacity:0;transition:opacity .18s ease}
+.explore-tile-shade b{font-size:10px;font-weight:650;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.explore-tile-shade small{font-size:9px;opacity:.85}
+.explore-tile:focus-visible .explore-tile-shade,.explore-tile:active .explore-tile-shade{opacity:1}
+.explore-tags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 14px 10px}
+.explore-tag{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:13px;border:1px solid var(--ln);border-radius:13px;background:var(--card);color:var(--tx);text-align:start;cursor:pointer}
+.explore-tag b{font-size:13px;color:var(--mid);overflow-wrap:anywhere}
+.explore-tag small{font-size:10px;color:var(--mu)}
+.explore-person{gap:8px;padding-inline:14px}
+.explore-person-main{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:0;padding:0;text-align:start;cursor:pointer}
+.explore-person-main .g{min-width:0}
+.explore-person>.fb{flex:none}
+.explore-more-wrap{display:flex;justify-content:center;padding:18px}
+.explore-more-wrap button{width:min(240px,80%)}
+@media(min-width:700px){
+ #search{max-width:1100px!important;margin:0 auto;padding:10px 18px 30px}
+ #search>.sb{max-width:680px;margin:8px auto 14px}
+ #search>.chips{top:58px;justify-content:center;border:0;border-radius:14px}
+ .explore-intro{padding:20px 6px 14px}
+ .explore-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0}
+ .explore-tile{border-radius:12px}
+ .explore-tile:hover .explore-tile-shade{opacity:1}
+ .explore-tags{grid-template-columns:repeat(3,minmax(0,1fr));padding-inline:0}
+}
+@media(max-width:360px){.explore-grid{gap:2px;padding:0 2px}.explore-intro h2{font-size:19px}.explore-person>.fb{padding:7px 9px}}
 </style>
 </head>
 <body class="auth-pending">
@@ -2487,7 +2527,8 @@ noPosts:"No posts yet. Tap ⊕ to share.|لا توجد منشورات بعد. ا
 ,saturation:"Saturation|التشبع|Saturation"
 ,searchMusic:"Search songs or artists|ابحث عن أغنية أو فنان|Chercher un titre ou un artiste"
 ,musicCredit:"Music previews via iTunes|مقاطع المعاينة عبر iTunes|Extraits via iTunes"
-,publishFav:"★ Share as favorite|★ نشر كمفضلة|★ Publier en favori"
+,publishFav:"★ Share as favorite|★ نشر كمفضلة|★ Publier en favori",
+exploreTitle:"Explore Refa|استكشف Refa|Découvrir Refa",exploreHint:"Discover public posts and clips from the community.|اكتشف المنشورات والمقاطع العامة من مجتمع Refa.|Découvrez les publications et clips publics de la communauté.",searchResults:"Search results|نتائج البحث|Résultats de recherche",searchPeople:"People|الأشخاص|Personnes",searchPosts:"Posts and clips|المنشورات والمقاطع|Publications et clips",searchTags:"Hashtags|الوسوم|Hashtags",loadingExplore:"Loading discovery…|جارٍ تحميل الاستكشاف…|Chargement de la découverte…",loadMore:"Load more|تحميل المزيد|Charger plus",noExplore:"No public posts yet.|لا توجد منشورات عامة بعد.|Aucune publication publique pour le moment.",noTagsYet:"No hashtags found in public captions yet.|لا توجد وسوم في أوصاف المنشورات العامة بعد.|Aucun hashtag trouvé dans les légendes publiques.",noPeople:"No people found.|لم يتم العثور على أشخاص.|Aucune personne trouvée.",exploreError:"Could not load discovery. Try again.|تعذّر تحميل الاستكشاف. حاول مجددًا.|Impossible de charger la découverte. Réessayez.",uploadServerError:"The upload server could not be reached. Please try again.|تعذّر الوصول إلى خادم رفع الملفات. حاول مجددًا.|Le serveur de téléversement est inaccessible. Réessayez."
 };
 const IX={en:0,ar:1,fr:2};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -2506,6 +2547,7 @@ const fcls=id=>(following.has(id)||pendingOut.has(id))?'o':'';
 const ftxt=id=>t(following.has(id)?'unfollow':pendingOut.has(id)?'requested':'follow');
 const isVid=u=>/\.(mp4|webm|mov|m4v|3gp)(\?|$)/i.test(u||'');
 let feedRows=[],reelRows=[],nFile=null,nPreviewObjectUrl=null,nVideoDuration=0,nVideoThumb=null,repostRows=[],repostLoadError=null,reelObserver=null;
+let exploreRows=[],exploreOffset=0,exploreHasMore=true,exploreLoading=false,exploreHasLoaded=false,exploreLoadError=null,searchPostRows=[],searchSerial=0;
 function stopReelPlayback(){document.querySelectorAll('#reels video[data-reel-media]').forEach(v=>{v.pause();try{v.currentTime=0}catch(_){}})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReelPlayback()});
 window.addEventListener('pagehide',stopReelPlayback);
@@ -2624,7 +2666,62 @@ function clearNewMedia(){if(nPreviewObjectUrl){URL.revokeObjectURL(nPreviewObjec
 function getVideoDuration(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{const d=v.duration;URL.revokeObjectURL(u);v.removeAttribute('src');resolve(d)};v.onerror=()=>{URL.revokeObjectURL(u);reject(new Error('تعذّرت قراءة مدة الفيديو'))};v.src=u})}
 async function makeVideoThumbnail(file){const u=URL.createObjectURL(file),v=document.createElement('video');try{v.preload='auto';v.muted=true;v.playsInline=true;v.src=u;await new Promise((resolve,reject)=>{v.onloadeddata=resolve;v.onerror=()=>reject(new Error('thumbnail decode failed'))});if(v.duration>0.1){v.currentTime=.1;await new Promise(resolve=>{v.onseeked=resolve;setTimeout(resolve,900)})}const w=Math.min(720,v.videoWidth||720),h=Math.max(1,Math.round(w*(v.videoHeight||1280)/(v.videoWidth||720))),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(v,0,0,w,h);return await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.82))}finally{URL.revokeObjectURL(u);v.pause();v.removeAttribute('src')}}
 function updateUploadProgress(pct,label){const box=$('#newUploadProgress');box.hidden=false;$('#newUploadPercent').textContent=Math.max(0,Math.min(100,Math.round(pct)))+'%';$('#newUploadBar').style.width=Math.max(0,Math.min(100,pct))+'%';const l=box.querySelector('.new-upload-label span');if(l&&label)l.textContent=label}
-function uploadMediaWithProgress(path,file,onProgress){return sb.auth.getSession().then(({data,error})=>{if(error)throw error;if(!data.session)throw new Error('انتهت جلسة الدخول، سجّل الدخول مجدداً');return new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest(),url=REFA_SUPABASE_URL+'/storage/v1/object/media/'+path.split('/').map(encodeURIComponent).join('/');xhr.open('POST',url,true);xhr.setRequestHeader('apikey',REFA_SUPABASE_KEY);xhr.setRequestHeader('Authorization','Bearer '+data.session.access_token);xhr.setRequestHeader('Content-Type',file.type||'application/octet-stream');xhr.setRequestHeader('x-upsert','false');xhr.upload.onprogress=e=>{if(e.lengthComputable&&onProgress)onProgress(e.loaded/e.total)};xhr.onload=()=>{let payload={};try{payload=JSON.parse(xhr.responseText||'{}')}catch(_){}if(xhr.status>=200&&xhr.status<300)resolve(payload);else{const err=new Error(payload.message||payload.error||'فشل رفع الوسائط ('+xhr.status+')');err.status=xhr.status;reject(err)}};xhr.onerror=()=>reject(new Error('انقطع الاتصال أثناء رفع الوسائط'));xhr.onabort=()=>reject(new Error('تم إلغاء رفع الوسائط'));xhr.send(file)})})}
+async function uploadMediaWithProgress(path,file,onProgress){
+ const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+ if(sessionError)throw sessionError;
+ if(!sessionData.session)throw new Error('انتهت جلسة الدخول، سجّل الدخول مجدداً');
+ const token=sessionData.session.access_token;
+ const url=REFA_SUPABASE_URL+'/storage/v1/object/media/'+path.split('/').map(encodeURIComponent).join('/');
+ let xhrError=null;
+ try{
+  await new Promise((resolve,reject)=>{
+   const xhr=new XMLHttpRequest();
+   xhr.open('POST',url,true);
+   xhr.timeout=300000;
+   xhr.setRequestHeader('apikey',REFA_SUPABASE_KEY);
+   xhr.setRequestHeader('Authorization','Bearer '+token);
+   xhr.setRequestHeader('Content-Type',file.type||'application/octet-stream');
+   xhr.setRequestHeader('x-upsert','false');
+   xhr.upload.onprogress=e=>{if(e.lengthComputable&&onProgress)onProgress(e.loaded/e.total)};
+   xhr.onload=()=>{
+    let payload={};try{payload=JSON.parse(xhr.responseText||'{}')}catch(_){}
+    if(xhr.status>=200&&xhr.status<300){resolve(payload);return}
+    const detail=payload.message||payload.error_description||payload.error||payload.details;
+    const err=new Error(detail||('فشل رفع الوسائط ('+xhr.status+')'));
+    err.status=xhr.status;reject(err);
+   };
+   xhr.onerror=()=>{const err=new Error('تعذّر إكمال طلب الرفع المباشر');err.network=true;reject(err)};
+   xhr.ontimeout=()=>{const err=new Error('انتهت مهلة رفع الملف');err.network=true;reject(err)};
+   xhr.onabort=()=>reject(new Error('تم إلغاء رفع الوسائط'));
+   xhr.send(file);
+  });
+  return {uploaded:true};
+ }catch(err){
+  xhrError=err;
+  // Do not retry permission, file-size, or validation errors through another transport.
+  if(err.status&&err.status>=400&&err.status<500)throw err;
+  console.warn('Refa direct media upload failed; retrying with Supabase Storage SDK:',err);
+ }
+ try{
+  if(!navigator.onLine)throw new Error('يبدو أن اتصال الإنترنت غير متاح حاليًا');
+  if(onProgress)onProgress(.02);
+  // The SDK refreshes the session when needed and uses its supported storage transport.
+  // Upsert makes this retry safe if the first request reached Storage but its response was lost.
+  const {data,error}=await sb.storage.from('media').upload(path,file,{
+   contentType:file.type||'application/octet-stream',
+   cacheControl:'3600',
+   upsert:true
+  });
+  if(error)throw error;
+  if(onProgress)onProgress(1);
+  return data||{path};
+ }catch(fallbackError){
+  console.error('Refa Supabase Storage fallback failed:',fallbackError,'Initial upload error:',xhrError);
+  if(!navigator.onLine)throw new Error('انقطع اتصال الإنترنت أثناء الرفع. أعد المحاولة عند عودة الاتصال.');
+  const detail=fallbackError?.message||xhrError?.message||'خطأ غير معروف';
+  throw new Error('تعذّر الوصول إلى خادم تخزين Refa رغم وجود اتصال بالإنترنت: '+detail);
+ }
+}
 async function selectNewMedia(file){if(!file)return;if(file.size>100*1024*1024){toast('حجم الملف أكبر من 100 ميغابايت');return}if(!/^image\//.test(file.type)&&!/^video\//.test(file.type)){toast('اختر صورة أو فيديو صالحاً');return}let duration=0;if(file.type.startsWith('video/')){try{duration=await getVideoDuration(file)}catch(err){toast(err.message);return}if(duration>90.05&&$('#ntype').value==='clip'){toast('المقاطع لا يمكن أن تتجاوز 90 ثانية');return}}if($('#ntype').value==='clip'&&!file.type.startsWith('video/')){toast('نوع المقطع يتطلب اختيار فيديو');$('#ntype').value='post';renderNewPostTypes()}clearNewMedia();nFile=file;nVideoDuration=duration;nPreviewObjectUrl=URL.createObjectURL(file);const box=$('#nAv');if(file.type.startsWith('video/'))box.innerHTML=`<video src="${nPreviewObjectUrl}" controls playsinline preload="metadata"></video>`;else box.innerHTML=`<img src="${nPreviewObjectUrl}" alt="معاينة الصورة">`;const info=$('#newMediaInfo');info.hidden=false;info.textContent=file.name+' · '+(file.size/1024/1024).toFixed(1)+' MB'+(duration?' · '+duration.toFixed(1)+' ثانية':'');if(file.type.startsWith('video/')&&duration>90)info.textContent+=' · يصلح كمنشور عادي، وليس كمقطع';$('#nfile').value=''}
 async function sharePost(){if(!me)return;if(!nFile){toast(t('pickImg'));return}const kind=$('#ntype').value;if(kind==='clip'&&!nFile.type.startsWith('video/')){toast('اختر فيديو لنشر مقطع');return}if(kind==='clip'&&nVideoDuration>90.05){toast('المقاطع لا يمكن أن تتجاوز 90 ثانية');return}if(nFile.size>100*1024*1024){toast('حجم الملف أكبر من 100 ميغابايت');return}const btn=$('#share');btn.disabled=true;updateUploadProgress(0,'جارٍ رفع الوسائط');try{const file=nFile,rawExt=(file.name.includes('.')?file.name.split('.').pop():'').toLowerCase().replace(/[^a-z0-9]/g,''),mimeExt=file.type==='video/webm'?'webm':file.type==='video/quicktime'?'mov':file.type==='video/mp4'?'mp4':file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',ext=rawExt||mimeExt,base=`${me.id}/${Date.now()}`,path=`${base}.${ext}`;await uploadMediaWithProgress(path,file,f=>updateUploadProgress(f*88,'جارٍ رفع الوسائط'));const url=sb.storage.from('media').getPublicUrl(path).data.publicUrl;let thumbnailUrl=null;if(file.type.startsWith('video/')){try{const blob=await makeVideoThumbnail(file);if(blob){const thumbPath=base+'-thumb.jpg';await uploadMediaWithProgress(thumbPath,blob,f=>updateUploadProgress(88+f*9,'جارٍ تجهيز الصورة المصغّرة'));thumbnailUrl=sb.storage.from('media').getPublicUrl(thumbPath).data.publicUrl}}catch(err){console.warn('Refa thumbnail generation:',err)}}updateUploadProgress(98,'جارٍ حفظ المنشور');const {error}=await sb.from('posts').insert({user_id:me.id,kind,image_url:url,thumbnail_url:thumbnailUrl,caption:$('#ncap').value.trim()});if(error)throw error;updateUploadProgress(100,'اكتمل النشر');clearNewMedia();$('#ncap').value='';$('#newUploadProgress').hidden=true;$('#newp').classList.remove('on');pt=kind;await loadMyPosts();await loadFeed();tab('profile');toast(t('posted'))}catch(err){console.error('Refa post upload:',err);toast(err.message||'تعذّر نشر المحتوى');}finally{btn.disabled=false;setTimeout(()=>{const bar=$('#newUploadProgress');if(bar&&bar.hidden===false&&$('#newUploadPercent').textContent==='100%')bar.hidden=true},900)}}
 async function toggleRepost(id){if(!me){toast('سجّل الدخول أولاً');return}const p=[...feedRows,...reelRows,...otherProfilePosts].find(x=>x.id===id);if(p&&p.kind==='private'){toast('لا يمكن إعادة نشر محتوى خاص');return}const {data,error:findErr}=await sb.from('post_reposts').select('id').eq('user_id',me.id).eq('post_id',id).maybeSingle();if(findErr){toast('فعّل جدول إعادة النشر في Supabase باستخدام ملف SQL المرفق');console.warn(findErr);return}if(data){const {error}=await sb.from('post_reposts').delete().eq('id',data.id);if(error){toast(error.message);return}toast(t('repostRemoved'))}else{const {error}=await sb.from('post_reposts').insert({user_id:me.id,post_id:id});if(error){toast(error.code==='23505'?t('repostDone'):error.message);if(error.code!=='23505')return}else toast(t('repostDone'))}await loadMyPosts();renderFeed();renderReels();if(activeOtherProfileId&&$('#up').classList.contains('on'))await openUser(activeOtherProfileId)}
@@ -2859,15 +2956,111 @@ function ago(ts){const x=(Date.now()-new Date(ts))/1000;if(x<60)return t('now');
 async function loadNotes(){if(!me)return;const {data}=await sb.from('notifications').select('id,type,post_id,created_at,read,actor:profiles!actor_id(id,username,first_name,last_name,avatar_url,is_verified)').eq('user_id',me.id).order('created_at',{ascending:false}).limit(50);notes=(data||[]).map(n=>({id:n.id,k:n.type,u:!n.read,m:ago(n.created_at),a:n.actor||{}}));renderNotes()}
 function subscribeNotes(){if(noteChan||!me)return;noteChan=sb.channel('notes-'+me.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+me.id},()=>loadNotes()).subscribe()}
 function renderNotes(){const ok=n=>({like:S.nl,comment:S.nc,follow:S.nf}[n.k]??true);const list=notes.filter(ok);const row=n=>`<div class="row" data-uid="${esc(n.a.id||'')}">${av2(n.a)}<div class="g"><b>${esc(dn(n.a))}</b>${vbf(n.a.is_verified)} ${t({like:'liked',comment:'commented',follow:'followed',request:'req',accepted:'accepted'}[n.k]||'liked')}<small>${n.m}</small></div>${n.k==='request'?`<button class="fb" data-acc="${esc(n.a.id||'')}">${t('accept')}</button><button class="fb o" data-dec="${esc(n.a.id||'')}">${t('decline')}</button>`:''}</div>`;const nw=list.filter(n=>n.u),old=list.filter(n=>!n.u);$('#notifs').innerHTML=`<div class="sr"><span class="hd">${t('notifs')}</span><button class="fb o" id="mr">${t('markread')}</button></div>`+(list.length?(nw.length?`<div class="sec">${t('newN')}</div>`+nw.map(row).join(''):'')+(old.length?`<div class="sec">${t('earlier')}</div>`+old.map(row).join(''):''):`<div class="note">${t('noN')}</div>`);const c=nw.length;$('#bd').textContent=c||'';$('#bd').style.display=c?'grid':'none'}
-function renderSearch(){const q=$('#q').value.trim().toLowerCase();
-$('#chips').innerHTML=[['all','all'],['people','people'],['tags','tags'],['reels','reels']].map(c=>`<button class="chip ${chip===c[0]?'on':''}" data-ch="${c[0]}">${t(c[1])}</button>`).join('');
-const tg=[];
-const pp=peopleRes;
-let h='';
-if(chip==='all'||chip==='people')h+=(pp.length?`<div class="sec">${t('people')}</div>`+pp.map((u,i)=>`<div class="row" data-uid="${u.id}">${av2(u,i)}<div class="g"><b>${esc(dn(u))}</b>${vbf(u.is_verified)}<small>${esc((u.username||'').replace(/^@/,''))}</small></div><button class="fb ${fcls(u.id)}" data-f="${u.id}">${ftxt(u.id)}</button><button class="fb o" data-dm="${u.id}" aria-label="Message">${IC.msg}</button></div>`).join(''):'');
-if(chip==='all'||chip==='tags')h+=(tg.length?`<div class="sec">${t('tags')}</div>`+tg.map((x,i)=>`<div class="row"><div class="av" style="background:${grad(i)}">#</div><div class="g"><b>${x}</b><small>${(i+3)*12}K</small></div></div>`).join(''):'');
-if(q&&!pp.length&&!tg.length&&chip!=='reels')h=`<div class="note">${t('noRes')}</div>`;
-$('#res').innerHTML=h}
+function canShowInExplore(post){
+ if(!post||!post.image_url||blocked.has(post.user_id))return false;
+ const owner=post.profiles||{};
+ if(!owner.id&&post.user_id!==me?.id&&!following.has(post.user_id))return false;
+ return owner.account_type!=='private'||post.user_id===me?.id||following.has(post.user_id);
+}
+function exploreTags(rows){
+ const found=new Map();
+ (rows||[]).forEach(post=>{
+  const caption=post.caption||'';
+  const matches=caption.match(/#[\w\u0600-\u06FF]{2,30}/g)||[];
+  matches.forEach(raw=>{const tag=raw.toLocaleLowerCase();found.set(tag,(found.get(tag)||0)+1)});
+ });
+ return [...found.entries()].sort((a,b)=>b[1]-a[1]).slice(0,24);
+}
+function exploreGridMarkup(rows){
+ if(!rows?.length)return '';
+ return `<div class="explore-grid">${rows.map((post,i)=>{
+  const video=isVid(post.image_url)||post.kind==='clip';
+  const thumb=post.thumbnail_url||post.image_url;
+  const media=video&&!post.thumbnail_url
+   ?`<video src="${esc(post.image_url)}#t=0.15" muted playsinline preload="metadata" aria-hidden="true"></video>`
+   :`<img src="${esc(thumb)}" alt="" loading="lazy" decoding="async">`;
+  return `<button type="button" class="explore-tile" data-explore-post="${esc(post.id)}" aria-label="${video?'Reel':'Post'} ${i+1}">${media}<span class="explore-tile-kind">${video?PROFILE_ICONS.play:PROFILE_ICONS.post}</span><span class="explore-tile-shade"><b>${esc((post.caption||'').slice(0,80))}</b><small>${esc(dn(post.profiles||{}))}</small></span></button>`;
+ }).join('')}</div>`;
+}
+function renderSearch(){
+ const q=($('#q')?.value||'').trim().toLocaleLowerCase();
+ const chipLabels=[['all','all'],['people','people'],['tags','tags'],['reels','reels']];
+ $('#chips').innerHTML=chipLabels.map(([key,label])=>`<button type="button" class="chip ${chip===key?'on':''}" data-ch="${key}">${key==='all'?t('exploreTitle'):t(label)}</button>`).join('');
+ const rows=(q?searchPostRows:exploreRows).filter(canShowInExplore);
+ const postRows=chip==='reels'?rows.filter(p=>p.kind==='clip'):rows;
+ const tags=exploreTags(rows).filter(([tag])=>!q||tag.includes(q.replace(/^#/,'').toLocaleLowerCase()));
+ let html='';
+ if(!q&&chip==='all'){
+  html+=`<div class="explore-intro"><div><span>REFA DISCOVER</span><h2>${t('exploreTitle')}</h2><p>${t('exploreHint')}</p></div></div>`;
+ }else if(q){html+=`<div class="explore-section-title">${t('searchResults')}</div>`}
+ if((chip==='all'||chip==='people')&&q){
+  html+=`<div class="explore-section-title">${t('searchPeople')}</div>`;
+  html+=peopleRes.length?peopleRes.map((u,i)=>`<div class="row explore-person"><button type="button" class="explore-person-main" data-uid="${esc(u.id)}">${av2(u,i)}<span class="g"><b>${esc(dn(u))}</b>${vbf(u.is_verified)}<small>${esc((u.username||'').replace(/^@/,''))}</small></span></button><button type="button" class="fb ${fcls(u.id)}" data-f="${esc(u.id)}">${ftxt(u.id)}</button><button type="button" class="fb o" data-dm="${esc(u.id)}" aria-label="Message">${IC.msg}</button></div>`).join(''):`<div class="note">${t('noPeople')}</div>`;
+ }else if(chip==='people'&&!q){
+  const suggestions=(homeSuggestionRows||[]).filter(u=>u&&u.id!==me?.id&&!blocked.has(u.id));
+  html+=`<div class="explore-section-title">${t('searchPeople')}</div>`;
+  html+=suggestions.length?suggestions.slice(0,20).map((u,i)=>`<div class="row explore-person"><button type="button" class="explore-person-main" data-uid="${esc(u.id)}">${av2(u,i)}<span class="g"><b>${esc(dn(u))}</b>${vbf(u.is_verified)}<small>${esc((u.username||'').replace(/^@/,''))}</small></span></button><button type="button" class="fb ${fcls(u.id)}" data-f="${esc(u.id)}">${ftxt(u.id)}</button></div>`).join(''):`<div class="note">${t('noPeople')}</div>`;
+ }
+ if(chip==='all'||chip==='tags'){
+  if(tags.length){
+   html+=`<div class="explore-section-title">${t('searchTags')}</div><div class="explore-tags">${tags.map(([tag,count])=>`<button type="button" class="explore-tag" data-search-tag="${esc(tag)}"><b>${esc(tag)}</b><small>${count} ${L==='ar'?'منشور':L==='fr'?'publications':'posts'}</small></button>`).join('')}</div>`;
+  }else if(chip==='tags')html+=`<div class="note">${t('noTagsYet')}</div>`;
+ }
+ if(chip==='all'||chip==='reels'){
+  const title=chip==='reels'?t('reels'):q?t('searchPosts'):t('searchPosts');
+  if(chip==='reels'||q||!html)html+=`<div class="explore-section-title">${title}</div>`;
+  html+=exploreGridMarkup(postRows);
+  if(!postRows.length){
+   const loading=exploreLoading||searchBusy;
+   html+=`<div class="note">${loading?t('loadingExplore'):(exploreLoadError?t('exploreError'):q?t('noRes'):t('noExplore'))}</div>`;
+  }
+  if(!q&&chip==='all'&&exploreHasMore)html+=`<div class="explore-more-wrap"><button type="button" class="fb o" id="exploreLoadMore" ${exploreLoading?'disabled':''}>${exploreLoading?t('loadingExplore'):t('loadMore')}</button></div>`;
+ }
+ if(chip==='tags'&&q&&!tags.length)html=`<div class="note">${t('noTagsYet')}</div>`;
+ if(!html)html=`<div class="note">${q?t('noRes'):t('noExplore')}</div>`;
+ $('#res').innerHTML=html;
+}
+async function loadExplore(reset=false){
+ if(exploreLoading)return;
+ if(!me)return;
+ if(reset){exploreRows=[];exploreOffset=0;exploreHasMore=true;exploreHasLoaded=false;exploreLoadError=null}
+ if(!exploreHasMore&&!reset){renderSearch();return}
+ exploreLoading=true;exploreLoadError=null;renderSearch();
+ const from=exploreOffset,to=from+35;
+ const selection='id,user_id,kind,image_url,thumbnail_url,caption,created_at,profiles(id,username,first_name,last_name,avatar_url,is_verified,account_type),likes(user_id),comments(count)';
+ try{
+  const {data,error}=await sb.from('posts').select(selection).in('kind',['post','clip']).order('created_at',{ascending:false}).range(from,to);
+  if(error)throw error;
+  const page=(data||[]).filter(canShowInExplore);
+  exploreRows=reset?page:[...exploreRows,...page];
+  exploreOffset=from+(data||[]).length;
+  exploreHasMore=(data||[]).length===36;
+  exploreHasLoaded=true;
+ }catch(err){
+  exploreLoadError=err;console.error('Refa explore load:',err);
+ }finally{
+  exploreLoading=false;renderSearch();
+ }
+}
+async function doSearch(){
+ const serial=++searchSerial;
+ const q=($('#q').value||'').trim().replace(/[%,()]/g,'');
+ searchBusy=!!q;
+ if(!q){peopleRes=[];searchPostRows=[];searchBusy=false;if(chip==='people'&&!homeSuggestionRows.length)await loadHomeSuggestions();renderSearch();if(!exploreHasLoaded&&!exploreLoading)await loadExplore(true);else renderSearch();return}
+ renderSearch();
+ const tasks=[];
+ const wantsPeople=chip==='all'||chip==='people';
+ const wantsPosts=chip==='all'||chip==='reels'||chip==='tags';
+ tasks.push(wantsPeople?sb.from('profiles').select('id,username,first_name,last_name,is_verified,avatar_url').or(`username.ilike.%${q}%,first_name.ilike.%${q}%,last_name.ilike.%${q}%`).limit(24):Promise.resolve({data:[]}));
+ tasks.push(wantsPosts?sb.from('posts').select('id,user_id,kind,image_url,thumbnail_url,caption,created_at,profiles(id,username,first_name,last_name,avatar_url,is_verified,account_type),likes(user_id),comments(count)').in('kind',chip==='reels'?['clip']:['post','clip']).ilike('caption',`%${q}%`).order('created_at',{ascending:false}).limit(36):Promise.resolve({data:[]}));
+ const [usersResult,postsResult]=await Promise.all(tasks);
+ if(serial!==searchSerial)return;
+ if(usersResult.error)console.warn('Refa people search:',usersResult.error);
+ if(postsResult.error){exploreLoadError=postsResult.error;console.warn('Refa content search:',postsResult.error)}
+ peopleRes=(usersResult.data||[]).filter(u=>(!me||u.id!==me.id)&&!blocked.has(u.id));
+ searchPostRows=(postsResult.data||[]).filter(canShowInExplore);
+ searchBusy=false;renderSearch();
+}
 function renderProfile(){const c=ty=>items.filter(x=>x.ty===ty).length;$('#stats').innerHTML=`<div><b>${c('post')+c('clip')}</b><span>${t('tPosts')}</span></div><div data-fl="followers"><b>${followers.size}</b><span>${t('followers')}</span></div><div data-fl="following"><b>${following.size}</b><span>${t('following')}</span></div>`;const tabs=[['post',PROFILE_ICONS.post,'tPosts'],['clip',PROFILE_ICONS.clip,'tClips'],['repost',PROFILE_ICONS.repost,'tReposts'],['private',PROFILE_ICONS.private,'tPrivate']];$('#ptabs').innerHTML=tabs.map(a=>`<button type="button" class="${pt===a[0]?'on':''}" data-pt="${a[0]}" aria-label="${t(a[2])}" aria-pressed="${pt===a[0]?'true':'false'}">${a[1]}<span>${t(a[2])}</span></button>`).join('');let g;if(pt==='repost'){g=repostRows.map(r=>({ty:'repost',img:r.post.image_url,thumbnail:r.post.thumbnail_url||'',id:r.post.id,repostId:r.id,owner:r.post.profiles||{}}))}else if(pt==='post')g=items.filter(x=>x.ty==='post'||x.ty==='clip');else g=items.filter(x=>x.ty===pt);$('#grid').innerHTML=g.map(x=>{const thumb=x.thumbnail||x.img,media=isVid(x.img)?(thumb&&thumb!==x.img?`<img src="${esc(thumb)}" alt="" loading="lazy">`:`<video src="${esc(x.img)}#t=0.1" preload="metadata" muted playsinline></video>`):`<img src="${esc(x.img)}" alt="" loading="lazy">`;const actions=x.ty==='repost'?`<button class="dx" data-unrepost="${esc(x.repostId)}" aria-label="إلغاء إعادة النشر">${PROFILE_ICONS.repost}</button>`:`<button class="dx" data-dp="${esc(x.id)}" aria-label="Delete">${IC.trash}</button>`;const views=pt==='clip'?`<span class="reel-count own-reel-count" data-own-reel-views="${esc(x.id)}">${Number(ownProfileViewCounts[x.id]||0).toLocaleString('ar')} مشاهدة</span>`:'';return `<div data-id="${esc(x.id)}">${actions}${media}${x.ty==='clip'?'<i>'+PROFILE_ICONS.play+'</i>':''}${views}${x.ty==='private'?'<i>'+PROFILE_ICONS.private+'</i>':x.ty==='repost'?'<i>'+PROFILE_ICONS.repost+'</i>':''}</div>`}).join('');if(pt==='clip'&&g.length)loadOwnProfileViewCounts(g.map(x=>x.id));$('#pnote').textContent=!g.length?(pt==='repost'&&repostLoadError?'يجب إعداد جدول إعادة النشر في Supabase من ملف SQL المرفق.':t('empty')):pt==='private'?t('onlyYou'):'';$('#pName').textContent=(P.fn+' '+P.ln).trim()||'—';$('#pName').insertAdjacentHTML('beforeend',vb('me'));$('#pNick').innerHTML=[P.un&&'<bdi>'+esc(P.un.replace(/^@/,''))+'</bdi>',P.nk&&'<bdi>'+esc(P.nk)+'</bdi>'].filter(Boolean).join(' · ');$('#pBio').textContent=P.bi;$('#pBio').dir='auto';$('#pMeta').dir='auto';$('#pMeta').innerHTML=[P.ct,P.wb,P.bd&&P.bd.split('-').reverse().join('/')].filter(Boolean).map(x=>'<bdi>'+esc(x)+'</bdi>').join(' · ');paintAv($('#pAv'));renderProfileCover()}
 function renderProfileCover(){const box=$('#profileCover');if(!box)return;box.querySelectorAll('.profile-cover-video,.profile-cover-image').forEach(el=>el.remove());if(!P.cover)return;const cv=readCoverSettings(P.coverPos);if(cv.clipDuration)cv.clipDuration=Math.min(cv.clipDuration,coverMaxDuration());if(cv.kind==='video'||(!cv.kind&&isVid(P.cover))){const v=document.createElement('video');v.className='profile-cover-video';v.src=P.cover;v.autoplay=true;v.muted=true;v.playsInline=true;v.preload='metadata';applyCoverMediaTransform(v,cv);configureCoverVideoSegment(v,cv);box.insertBefore(v,box.firstChild);v.play().catch(()=>{})}else{const img=document.createElement('img');img.className='profile-cover-image';img.src=P.cover;img.alt='';applyCoverMediaTransform(img,cv);box.insertBefore(img,box.firstChild)}}
 function sel(k,opts){return `<select data-s="${k}">${opts.map(o=>`<option value="${o[0]}" ${S[k]===o[0]?'selected':''}>${t(o[1])}</option>`).join('')}</select>`}
@@ -2897,7 +3090,6 @@ const [pu,pp]=await Promise.all([uids.length?sb.from('profiles').select('id,user
 const um=new Map((pu.data||[]).map(u=>[u.id,u])),pm=new Map((pp.data||[]).map(p=>[p.id,p]));
 $('#rl').innerHTML=rows.map(r=>{const u=um.get(r.target_user_id)||{},p=pm.get(r.post_id);return `<div class="row" style="align-items:flex-start"><div class="g"><b>${esc(t('r_'+r.reason))}</b> · ${ago(r.created_at)}<small>→ ${esc(dn(u))} (@${esc(u.username||'')})</small>${r.details?`<small>${esc(r.details)}</small>`:''}${p&&!isVid(p.image_url)?`<img src="${esc(p.image_url)}" alt="" style="max-width:120px;margin-top:6px;border-radius:8px">`:''}</div><div style="display:flex;gap:6px"><button class="fb" style="background:#d6264a" data-delacct="${esc(r.target_user_id||'')}" aria-label="Delete account">${IC.trash}</button><button class="fb o" data-uid="${esc(r.target_user_id||'')}">👤</button>${r.post_id?`<button class="fb" data-dp="${r.post_id}">${IC.trash}</button>`:''}<button class="fb o" data-rd="${r.id}">✓</button></div></div>`}).join('')||`<div class="note">${t('noReports')}</div>`}
 async function renderAdm(){renderReports();const q=($('#vu').value||'').trim().replace(/[%,()]/g,'');let r=sb.from('profiles').select('id,username,first_name,last_name,is_verified,avatar_url').order('created_at',{ascending:false}).limit(50);if(q)r=r.or(`username.ilike.%${q}%,first_name.ilike.%${q}%,last_name.ilike.%${q}%`);const {data,error}=await r;if(error){$('#vl').innerHTML=`<div class="note">${esc(error.message)}</div>`;return}$('#vl').innerHTML=(data||[]).map((u,i)=>`<div class="row">${av2(u,i)}<div class="g"><b>${esc(dn(u))}</b>${vbf(u.is_verified)}<small>${esc((u.username||'').replace(/^@/,''))}</small></div><button class="fb ${u.is_verified?'o':''}" data-vid="${u.id}" data-vv="${u.is_verified?1:0}">${t(u.is_verified?'unverify':'verify')}</button></div>`).join('')||`<div class="note">${t('noRes')}</div>`}
-async function doSearch(){const q=($('#q').value||'').trim().replace(/[%,()]/g,'');let r=sb.from('profiles').select('id,username,first_name,last_name,is_verified,avatar_url').limit(20);if(q)r=r.or(`username.ilike.%${q}%,first_name.ilike.%${q}%,last_name.ilike.%${q}%`);const {data}=await r;peopleRes=(data||[]).filter(u=>(!me||u.id!==me.id)&&!blocked.has(u.id));renderSearch()}
 async function loadMe(u){me=u;const {data}=await sb.from('profiles').select('*').eq('id',u.id).single();const d=data||{};P={...P,un:d.username||'',fn:d.first_name||'',ln:d.last_name||'',nk:d.nickname||'',bd:d.birth_date||'',ct:d.city||'',bi:d.bio||'',wb:d.website||'',gd:d.gender||'',ph:d.avatar_url||'',cover:d.cover_video_url||'',coverPos:d.cover_video_position||'50% 50%'};S.acct=d.account_type||'public';S.msg=d.message_privacy||'everyone';S.rec=d.read_receipts!==false;S.admin=!!d.is_admin;d.is_verified?verified.add('me'):verified.delete('me');await loadCounts();await loadCloseFriends();renderAll();loadMyPosts();loadFeed();loadMsgs();loadStories();loadFavStrip(me.id,'#favs');loadNotes();subscribeNotes();if(S.admin)renderReports()}
 async function saveProfile(){const un=$('#un').value.trim().toLowerCase().replace(/[^a-z0-9_.]/g,'');const row={username:un||null,first_name:$('#fn').value.trim(),last_name:$('#ln').value.trim(),nickname:$('#nk').value.trim(),birth_date:$('#bd2').value||null,city:$('#ct').value.trim(),website:$('#wb').value.trim(),gender:$('#gd').value,bio:$('#bi').value.trim()};const {error}=await sb.from('profiles').update(row).eq('id',me.id);if(error){toast(error.code==='23505'?t('taken'):error.message);return}P={...P,un:row.username||'',fn:row.first_name,ln:row.last_name,nk:row.nickname,bd:row.birth_date||'',ct:row.city,bi:row.bio,wb:row.website,gd:row.gender};renderProfile();renderStories();tab('profile');toast(t('saveToast'))}
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -3681,7 +3873,10 @@ else if(b=c('#grid [data-id], #upb .grid [data-id]')){if(b.dataset.id)openGridPo
 else if(b=c('[data-cdel]')){{const {error:dErr}=await sbDeleteChecked(sb.from('comments').delete().eq('id',b.dataset.cdel));if(dErr){toast(dErr.message);return}}bumpCm(-1);renderCm()}
 else if(b=c('[data-pid]')){if(!me)return;const id=b.dataset.pid,p=feedRows.find(r=>r.id===id);if(!p)return;const liked=p.likes.some(l=>l.user_id===me.id);if(liked){await sb.from('likes').delete().match({post_id:id,user_id:me.id});p.likes=p.likes.filter(l=>l.user_id!==me.id)}else{await sb.from('likes').insert({post_id:id,user_id:me.id});p.likes.push({user_id:me.id})}renderFeed()}
 else if(b=c('.lk')){b.textContent=b.textContent==='♡'?'♥':'♡'}
-else if(b=c('[data-ch]')){chip=b.dataset.ch;renderSearch()}
+else if(b=c('[data-ch]')){chip=b.dataset.ch;doSearch()}
+else if(b=c('[data-search-tag]')){$('#q').value=b.dataset.searchTag;chip='all';doSearch() }
+else if(c('#exploreLoadMore')){loadExplore(false)}
+else if(b=c('[data-explore-post]')){openGridPost(b.dataset.explorePost)}
 else if(b=c('[data-f]')){const id=b.dataset.f;if(!me)return;if(following.has(id)||pendingOut.has(id)){await sb.from('follows').delete().match({follower_id:me.id,following_id:id});following.delete(id);pendingOut.delete(id)}else{const {data,error}=await sb.from('follows').insert({follower_id:me.id,following_id:id}).select('status').single();if(error){toast(error.message);return}if(data&&data.status==='pending'){pendingOut.add(id);toast(t('requestSent'))}else following.add(id)}renderSearch();renderProfile();renderReels();renderHomeSuggestions();if($('#fl').classList.contains('on'))renderFl();if($('#up').classList.contains('on'))openUser(id)}
 else if(b=c('[data-blk]')){const id=b.dataset.blk;if(!me)return;if(blocked.has(id)){await sb.from('blocks').delete().match({blocker_id:me.id,blocked_id:id});blocked.delete(id);toast(t('unblocked'))}else{if(!await askConfirm(t('blockAsk')))return;const {error}=await sb.from('blocks').insert({blocker_id:me.id,blocked_id:id});if(error){toast(error.message);return}blocked.add(id);toast(t('blockedDone'))}await loadCounts();loadFeed();buildConvs();if($('#up').classList.contains('on'))openUser(id)}
 else if(b=c('[data-ub]')){await sb.from('blocks').delete().match({blocker_id:me.id,blocked_id:b.dataset.ub});blocked.delete(b.dataset.ub);toast(t('unblocked'));renderFl();renderSet();loadFeed()}
@@ -3707,7 +3902,7 @@ else if(c('#newBtn')){clearNewMedia();$('#ncap').value='';$('#newUploadProgress'
 else if(c('#share'))sharePost();
 else if(c('#save'))saveProfile();
 else if((b=c('[data-uid]'))&&b.dataset.uid)openUser(b.dataset.uid);
-else if(c('#lo')){sb.auth.signOut();me=null;S.admin=false;verified.delete('me');P={fn:'',ln:'',nk:'',bd:'',ct:'',bi:'',ph:'',wb:'',gd:'',un:''};items.length=0;stGroups=[];seenSt=new Set();favRows={};$('#favs').innerHTML='';following.clear();followers.clear();feedRows=[];reelRows=[];msgsAll=[];convs=[];curChat=null;favSongs=[];favLoaded=false;if(msgChan){sb.removeChannel(msgChan);msgChan=null}stopChatLive();notes=[];if(noteChan){sb.removeChannel(noteChan);noteChan=null}renderAll();showG('lgp');$$('.ov').forEach(o=>o.classList.remove('on'));$('#app').classList.remove('on');$('#login').classList.add('on')}});
+else if(c('#lo')){sb.auth.signOut();me=null;S.admin=false;verified.delete('me');P={fn:'',ln:'',nk:'',bd:'',ct:'',bi:'',ph:'',wb:'',gd:'',un:''};items.length=0;stGroups=[];seenSt=new Set();favRows={};$('#favs').innerHTML='';following.clear();followers.clear();feedRows=[];reelRows=[];exploreRows=[];exploreOffset=0;exploreHasMore=true;exploreLoading=false;exploreHasLoaded=false;exploreLoadError=null;searchPostRows=[];peopleRes=[];homeSuggestionRows=[];searchSerial++;$('#q').value='';chip='all';msgsAll=[];convs=[];curChat=null;favSongs=[];favLoaded=false;if(msgChan){sb.removeChannel(msgChan);msgChan=null}stopChatLive();notes=[];if(noteChan){sb.removeChannel(noteChan);noteChan=null}renderAll();showG('lgp');$$('.ov').forEach(o=>o.classList.remove('on'));$('#app').classList.remove('on');$('#login').classList.add('on')}});
 document.addEventListener('change',async e=>{const x=e.target;
 if(['chatFile','chatGallery','chatCamera'].includes(x.id)&&x.files&&x.files.length){const files=[...x.files];x.value='';await uploadChatFiles(files)}
 else if(x.id==='file'&&x.files[0]&&me){const f=x.files[0];x.value='';if(!/^image\//.test(f.type)){toast('اختر ملف صورة صالحًا');return}startProfileImageCrop(f)}
@@ -3729,7 +3924,7 @@ let mediaTouchStartX=0,mediaTouchStartY=0;
 mediaSwipeLayer?.addEventListener('touchstart',e=>{if(!mediaSwipeLayer.classList.contains('on')||!e.changedTouches?.length)return;mediaTouchStartX=e.changedTouches[0].clientX;mediaTouchStartY=e.changedTouches[0].clientY},{passive:true});
 mediaSwipeLayer?.addEventListener('touchend',e=>{if(!mediaSwipeLayer.classList.contains('on')||!e.changedTouches?.length)return;const dx=e.changedTouches[0].clientX-mediaTouchStartX,dy=e.changedTouches[0].clientY-mediaTouchStartY;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25){const next=chatMediaViewerIndex+(dx<0?1:-1);if(next>=0&&next<chatMediaViewerItems.length)showChatMediaViewer(next)}},{passive:true});
 $('#giphyQuery').onkeydown=e=>{if(e.key==='Enter')giphyFetch(giphyKind,$('#giphyQuery').value,document.getElementById('giphyGrid'))};
-$('#chatSearchInput')?.addEventListener('input',filterChatSearch);$('#mi')?.addEventListener('input',notifyChatTyping);$('#q').oninput=()=>{clearTimeout(deb);deb=setTimeout(doSearch,300)};$('#vu').oninput=()=>{clearTimeout(deb);deb=setTimeout(renderAdm,300)};$('#ci').onkeydown=e=>{if(e.key==='Enter')addCm()};$('#postViewerInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addViewerComment()}});$('#tm').src=$('.logo img').src;const navBrandLogo=$('#navBrandLogo');if(navBrandLogo)navBrandLogo.src=$('.logo img').src;const themePreview=$('#chatThemePreview');if(themePreview)themePreview.style.backgroundImage=`url("${CHAT_BOTANICAL_BG}")`;
+$('#chatSearchInput')?.addEventListener('input',filterChatSearch);$('#mi')?.addEventListener('input',notifyChatTyping);$('#q').oninput=()=>{clearTimeout(deb);deb=setTimeout(doSearch,320)};$('#vu').oninput=()=>{clearTimeout(deb);deb=setTimeout(renderAdm,300)};$('#ci').onkeydown=e=>{if(e.key==='Enter')addCm()};$('#postViewerInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addViewerComment()}});$('#tm').src=$('.logo img').src;const navBrandLogo=$('#navBrandLogo');if(navBrandLogo)navBrandLogo.src=$('.logo img').src;const themePreview=$('#chatThemePreview');if(themePreview)themePreview.style.backgroundImage=`url("${CHAT_BOTANICAL_BG}")`;
 $('#mi').onkeydown=e=>{if(e.key==='Enter')sendMsg()};
 $('#svr').onkeydown=e=>{if(e.key==='Enter')svReply()};$('#svr').onfocus=svPause;$('#svr').onblur=()=>{if($('#sv').classList.contains('on'))svShow()};
 let initialLang='en';
