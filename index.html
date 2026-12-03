@@ -3115,7 +3115,7 @@ async function renderCm(){const {data}=await sb.from('comments').select('id,body
 function bumpCm(d){const p=feedRows.find(r=>r.id===curPost);if(p){const n=Math.max(0,((p.comments&&p.comments[0]&&p.comments[0].count)||0)+d);p.comments=[{count:n}];renderFeed()}}
 async function addCm(){const v=$('#ci').value.trim();if(!v||!curPost||!me)return;$('#ci').value='';const {error}=await sb.from('comments').insert({post_id:curPost,user_id:me.id,body:v});if(error){toast(error.message);$('#ci').value=v;return}bumpCm(1);renderCm()}
 let sharedPostHandled=false;function openSharedPostIfAny(){if(sharedPostHandled||!me)return;const id=new URLSearchParams(location.search).get('post');if(!id)return;sharedPostHandled=true;setTimeout(()=>openGridPost(id),450)}
-function enter(){$('#login').classList.remove('on');$('#app').classList.add('on');renderStories();openSharedPostIfAny()}
+function enter(){$('#login').classList.remove('on');$('#app').classList.add('on');try{renderStories()}catch(e){console.error('Refa stories startup:',e)}try{openSharedPostIfAny()}catch(e){console.error('Refa shared-post startup:',e)}}
 function tab(x){if(x!=='reels')stopReelPlayback();if($('#postViewer')?.classList.contains('on'))closeGridPost();tabNow=x;if(x==='search')doSearch();if(x==='home'&&me){loadFeed();loadStories()}$$('.pg').forEach(p=>p.classList.toggle('on',p.id===x));$$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===x));$$('.ov').forEach(o=>o.classList.remove('on'))}
 
 /* Refa custom confirm dialog (replaces native confirm) */
