@@ -3954,82 +3954,80 @@ try{
 }
 setLang(initialLang);
 
-// Open the app as soon as Supabase confirms a valid session.
-// Profile and feed hydration happens after the authenticated screen is visible.
+// Temporary safe authentication diagnostics: never display tokens, codes, email, or user IDs.
+function refaAuthDiagnostic(message){
+ const box=$('#err');
+ if(box)box.textContent='تشخيص تسجيل الدخول: '+message;
+}
 let refaAuthSessionJob=null;
 let refaAuthSessionUserId=null;
 async function refaOpenAuthenticatedSession(session){
  const user=session&&session.user;
- if(!user)return;
+ if(!user){refaAuthDiagnostic('وصل ردّ دخول دون جلسة مستخدم.');return}
+ refaAuthDiagnostic('تم العثور على جلسة صالحة؛ جارٍ فتح الحساب...');
  if(refaAuthSessionJob&&refaAuthSessionUserId===user.id)return refaAuthSessionJob;
- if(me&&me.id===user.id&&$('#app').classList.contains('on'))return;
+ if(me&&me.id===user.id&&$('#app').classList.contains('on')){refaAuthDiagnostic('الحساب مفتوح بالفعل.');return}
  const job=(async()=>{
   me=user;
   enter();
   try{
    await loadMe(user);
    enter();
+   refaAuthDiagnostic('نجح الدخول وتحميل بيانات الحساب.');
   }catch(error){
    console.error('Refa account data loading:',error);
    enter();
-   toast('تم تسجيل الدخول، لكن تعذّر تحميل بعض بيانات الحساب. أعد تحديث الصفحة إذا لم تظهر البيانات.');
+   refaAuthDiagnostic('الجلسة صحيحة، لكن تحميل بيانات الحساب فشل: '+(error&&error.message?error.message:'خطأ غير معروف'));
+   toast('تم تسجيل الدخول، لكن تعذّر تحميل بعض بيانات الحساب.');
   }
  })();
  refaAuthSessionJob=job;
  refaAuthSessionUserId=user.id;
  try{await job}finally{
-  if(refaAuthSessionJob===job){
-   refaAuthSessionJob=null;
-   refaAuthSessionUserId=null;
-  }
+  if(refaAuthSessionJob===job){refaAuthSessionJob=null;refaAuthSessionUserId=null}
  }
 }
-
-// Supabase returns OAuth failures in the URL; show the real reason instead of silently returning to login.
 try{
  const authUrlParams=new URLSearchParams(location.search);
  new URLSearchParams((location.hash||'').replace(/^#/,'')).forEach((v,k)=>authUrlParams.set(k,v));
  const authUrlError=authUrlParams.get('error_description')||authUrlParams.get('error');
- if(authUrlError){const authErrorBox=$('#err');if(authErrorBox)authErrorBox.textContent=authUrlError}
-}catch(_){ }
-
+ if(authUrlError)refaAuthDiagnostic('رفض مزوّد الدخول العملية: '+authUrlError);
+}catch(_){}
 sb.auth.onAuthStateChange((ev,ss)=>{
+ if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')refaAuthDiagnostic(ss?'أبلغ Supabase عن جلسة؛ جارٍ التحقق منها...':'أبلغ Supabase عن حدث دخول دون جلسة.');
  if(!ss)return;
  if(ev==='PASSWORD_RECOVERY'){
   setTimeout(()=>refaOpenAuthenticatedSession(ss).then(()=>{$('#cperr').textContent='';$('#cpw').classList.add('on')}).catch(error=>{console.error('Password recovery session:',error);$('#cperr').textContent=error.message||'تعذّر استعادة الجلسة'}),0);
   return;
  }
  if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'){
-  setTimeout(()=>refaOpenAuthenticatedSession(ss).catch(error=>{console.error('OAuth sign-in session:',error);const box=$('#err');if(box)box.textContent=error.message||'تعذّر تحميل الحساب بعد تسجيل الدخول'}),0);
+  setTimeout(()=>refaOpenAuthenticatedSession(ss).catch(error=>{console.error('OAuth sign-in session:',error);refaAuthDiagnostic('فشل فتح الحساب: '+(error&&error.message?error.message:'خطأ غير معروف'))}),0);
  }
 });
-
-// Handle the PKCE callback explicitly before revealing the login screen.
 (async()=>{
  try{
   const params=new URLSearchParams(location.search);
   const oauthCode=params.get('code');
   if(oauthCode){
+   refaAuthDiagnostic('وصل ردّ Google؛ جارٍ إتمام التحقق...');
    const {data,error}=await sb.auth.exchangeCodeForSession(oauthCode);
    if(error)throw error;
-   if(!data||!data.session)throw new Error('تم تأكيد Google لكن لم تُستعد جلسة الدخول. أعد المحاولة.');
+   if(!data||!data.session)throw new Error('انتهى تبادل الرمز دون إنشاء جلسة.');
    await refaOpenAuthenticatedSession(data.session);
    params.delete('code');
    const cleanQuery=params.toString();
    history.replaceState(history.state,'',location.pathname+(cleanQuery?'?'+cleanQuery:'')+location.hash);
   }else{
+   refaAuthDiagnostic('لا يوجد رمز في الرابط؛ جارٍ فحص الجلسة المحفوظة...');
    const {data,error}=await sb.auth.getSession();
    if(error)throw error;
    if(data&&data.session)await refaOpenAuthenticatedSession(data.session);
+   else refaAuthDiagnostic('لم يجد التطبيق جلسة محفوظة عند فتح الصفحة. لم يتم تأكيد الدخول على هذا الجهاز.');
   }
  }catch(error){
   console.error('Refa authentication startup:',error);
-  const box=$('#err');
-  if(box)box.textContent=error.message||'تعذّر استعادة جلسة الدخول. حاول تسجيل الدخول مجدداً.';
- }finally{
-  document.body.classList.remove('auth-pending');
- }
-})();
-</script>
+  refaAuthDiagnostic('تعذّر استعادة جلسة الدخول: '+(error&&error.message?error.message:'خطأ غير معروف'));
+ }finally{document.body.classList.remove('auth-pending')}
+})();</script>
 </body>
 </html>
