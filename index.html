@@ -2199,6 +2199,17 @@ body.auth-pending:after{
 </style>
 </head>
 <body class="auth-pending">
+<script>
+/* Keep Refa recoverable if a startup script or the Supabase CDN fails. */
+(function(){
+  var revealLogin=function(){
+    document.body.classList.remove('auth-pending');
+  };
+  window.addEventListener('error',revealLogin,{once:true});
+  window.addEventListener('unhandledrejection',function(){revealLogin();},{once:true});
+  window.setTimeout(revealLogin,12000);
+})();
+</script>
 
 <section class="screen on" id="login">
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
