@@ -2454,7 +2454,9 @@ body.auth-pending:after{
 <div id="giphyPicker" class="giphy-picker" aria-hidden="true"><div class="giphy-head"><b>GIPHY · GIF & Stickers</b><button type="button" id="giphyClose" aria-label="Close">✕</button></div><div class="gifsearch"><input id="giphyQuery" placeholder="ابحث عن GIF أو ستيكر..."><button type="button" class="fb" id="giphySearch">بحث</button></div><div class="giphy-tabs"><button type="button" data-giphy-tab="stickers" class="on">ستيكرات</button><button type="button" data-giphy-tab="gifs">GIF</button></div><div class="gifg" id="giphyGrid"><div class="note">جاري التحميل...</div></div><div class="giphy-credit">Powered by GIPHY</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const REFA_SUPABASE_URL='https://hnpsqjmkyuxrssgmbwad.supabase.co',REFA_SUPABASE_KEY='sb_publishable_4iQYNEKrdE8JkiA0ZdGSgQ_uCcokAzE';const sb=supabase.createClient(REFA_SUPABASE_URL,REFA_SUPABASE_KEY);let me=null,peopleRes=[],deb;
+const REFA_SUPABASE_URL='https://hnpsqjmkyuxrssgmbwad.supabase.co',REFA_SUPABASE_KEY='sb_publishable_4iQYNEKrdE8JkiA0ZdGSgQ_uCcokAzE';
+const REFA_AUTH_REDIRECT_URL=window.location.origin+window.location.pathname;
+const sb=supabase.createClient(REFA_SUPABASE_URL,REFA_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});let me=null,peopleRes=[],deb;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* Refa network-image cache + loading placeholder + graceful error state */
@@ -3713,10 +3715,10 @@ if(!c('.lang'))$('#lm').classList.add('hide');
 if(c('#gl'))$('#lm').classList.toggle('hide');
 else if(b=c('[data-lg]')){setLang(b.dataset.lg);$('#lm').classList.add('hide')}
 else if(c('#go'))login();
-else if(b=c('[data-go]')){if(b.dataset.go==='google'){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0].split('?')[0]}});if(error)toast(error.message)}else toast(t('soon'))}
+else if(b=c('[data-go]')){if(b.dataset.go==='google'){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:REFA_AUTH_REDIRECT_URL}});if(error){$('#err').textContent=error.message;toast(error.message)}}else toast(t('soon'))}
 else if(b=c('[data-g]'))showG(b.dataset.g);
 else if(c('#doSign'))signup();
-else if(c('#doReset')){const em=$('#fe').value.trim();if(!em)toast(t('errFill'));else{const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});toast(r.error?r.error.message:t('resetSent'));if(!r.error)showG('lgp')}}
+else if(c('#doReset')){const em=$('#fe').value.trim();if(!em)toast(t('errFill'));else{const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:REFA_AUTH_REDIRECT_URL});toast(r.error?r.error.message:t('resetSent'));if(!r.error)showG('lgp')}}
 else if(c('[data-sus]')){susF='all';updSusChips();$('#susq').value='';$('#sus').classList.add('on');loadSus()}
 else if(b=c('[data-susf]')){susF=b.dataset.susf;updSusChips();loadSus()}
 else if(b=c('[data-delacct]')){openDacc(b.dataset.delacct)}
@@ -3951,11 +3953,42 @@ try{
   initialLang=['ar','fr'].includes(browserLang)?browserLang:'en';
 }
 setLang(initialLang);
-sb.auth.onAuthStateChange(async(ev,ss)=>{if(ev==='PASSWORD_RECOVERY'&&ss){await loadMe(ss.user);enter();$('#cperr').textContent='';$('#cpw').classList.add('on')}});
+
+// Process OAuth sessions after the Supabase auth callback has released its internal lock.
+let refaAuthSessionJob=null;
+async function refaOpenAuthenticatedSession(session){
+ const user=session&&session.user;
+ if(!user)return;
+ if(refaAuthSessionJob)await refaAuthSessionJob;
+ if(me&&me.id===user.id&&$('#app').classList.contains('on'))return;
+ const job=(async()=>{await loadMe(user);enter()})();
+ refaAuthSessionJob=job;
+ try{await job}finally{if(refaAuthSessionJob===job)refaAuthSessionJob=null}
+}
+
+// Supabase returns OAuth failures in the URL; show the real reason instead of silently returning to login.
+try{
+ const authUrlParams=new URLSearchParams(location.search);
+ new URLSearchParams((location.hash||'').replace(/^#/,'')).forEach((v,k)=>authUrlParams.set(k,v));
+ const authUrlError=authUrlParams.get('error_description')||authUrlParams.get('error');
+ if(authUrlError){const authErrorBox=$('#err');if(authErrorBox)authErrorBox.textContent=authUrlError}
+}catch(_){ }
+
+sb.auth.onAuthStateChange((ev,ss)=>{
+ if(!ss)return;
+ if(ev==='PASSWORD_RECOVERY'){
+  setTimeout(()=>refaOpenAuthenticatedSession(ss).then(()=>{$('#cperr').textContent='';$('#cpw').classList.add('on')}).catch(error=>{console.error('Password recovery session:',error);$('#cperr').textContent=error.message||'تعذّر استعادة الجلسة'}),0);
+  return;
+ }
+ if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'){
+  setTimeout(()=>refaOpenAuthenticatedSession(ss).catch(error=>{console.error('OAuth sign-in session:',error);const box=$('#err');if(box)box.textContent=error.message||'تعذّر تحميل الحساب بعد تسجيل الدخول'}),0);
+ }
+});
+
 sb.auth.getSession().then(async({data,error})=>{
  if(error)console.warn('Session restore:',error.message);
- if(data&&data.session&&!me){await loadMe(data.session.user);enter()}
-}).catch(error=>{console.warn('Session restore failed:',error)}).finally(()=>{
+ if(data&&data.session)await refaOpenAuthenticatedSession(data.session);
+}).catch(error=>{console.warn('Session restore failed:',error);const box=$('#err');if(box)box.textContent=error.message||'تعذّر استعادة جلسة الدخول'}).finally(()=>{
  document.body.classList.remove('auth-pending');
 });
 </script>
