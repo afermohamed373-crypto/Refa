@@ -2456,7 +2456,7 @@ body.auth-pending:after{
 <script>
 const REFA_SUPABASE_URL='https://hnpsqjmkyuxrssgmbwad.supabase.co',REFA_SUPABASE_KEY='sb_publishable_4iQYNEKrdE8JkiA0ZdGSgQ_uCcokAzE';
 const REFA_AUTH_REDIRECT_URL=window.location.origin+window.location.pathname;
-const sb=supabase.createClient(REFA_SUPABASE_URL,REFA_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});let me=null,peopleRes=[],deb;
+const sb=supabase.createClient(REFA_SUPABASE_URL,REFA_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'pkce'}});let me=null,peopleRes=[],deb;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* Refa network-image cache + loading placeholder + graceful error state */
@@ -4004,12 +4004,32 @@ sb.auth.onAuthStateChange((ev,ss)=>{
  }
 });
 
-sb.auth.getSession().then(async({data,error})=>{
- if(error)console.warn('Session restore:',error.message);
- if(data&&data.session)await refaOpenAuthenticatedSession(data.session);
-}).catch(error=>{console.warn('Session restore failed:',error);const box=$('#err');if(box)box.textContent=error.message||'تعذّر استعادة جلسة الدخول'}).finally(()=>{
- document.body.classList.remove('auth-pending');
-});
+// Handle the PKCE callback explicitly before revealing the login screen.
+(async()=>{
+ try{
+  const params=new URLSearchParams(location.search);
+  const oauthCode=params.get('code');
+  if(oauthCode){
+   const {data,error}=await sb.auth.exchangeCodeForSession(oauthCode);
+   if(error)throw error;
+   if(!data||!data.session)throw new Error('تم تأكيد Google لكن لم تُستعد جلسة الدخول. أعد المحاولة.');
+   await refaOpenAuthenticatedSession(data.session);
+   params.delete('code');
+   const cleanQuery=params.toString();
+   history.replaceState(history.state,'',location.pathname+(cleanQuery?'?'+cleanQuery:'')+location.hash);
+  }else{
+   const {data,error}=await sb.auth.getSession();
+   if(error)throw error;
+   if(data&&data.session)await refaOpenAuthenticatedSession(data.session);
+  }
+ }catch(error){
+  console.error('Refa authentication startup:',error);
+  const box=$('#err');
+  if(box)box.textContent=error.message||'تعذّر استعادة جلسة الدخول. حاول تسجيل الدخول مجدداً.';
+ }finally{
+  document.body.classList.remove('auth-pending');
+ }
+})();
 </script>
 </body>
 </html>
