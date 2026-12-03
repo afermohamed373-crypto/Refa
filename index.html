@@ -2454,7 +2454,7 @@ body.auth-pending:after{
 <div id="giphyPicker" class="giphy-picker" aria-hidden="true"><div class="giphy-head"><b>GIPHY · GIF & Stickers</b><button type="button" id="giphyClose" aria-label="Close">✕</button></div><div class="gifsearch"><input id="giphyQuery" placeholder="ابحث عن GIF أو ستيكر..."><button type="button" class="fb" id="giphySearch">بحث</button></div><div class="giphy-tabs"><button type="button" data-giphy-tab="stickers" class="on">ستيكرات</button><button type="button" data-giphy-tab="gifs">GIF</button></div><div class="gifg" id="giphyGrid"><div class="note">جاري التحميل...</div></div><div class="giphy-credit">Powered by GIPHY</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const REFA_SUPABASE_URL='https://hnpsqjmkyuxrssgmbwad.supabase.co',REFA_SUPABASE_KEY='sb_publishable_4iQYNEKrdE8JkiA0ZdGSgQ_uCcokAzE';const sb=supabase.createClient(REFA_SUPABASE_URL,REFA_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});let me=null,peopleRes=[],deb;
+const REFA_SUPABASE_URL='https://hnpsqjmkyuxrssgmbwad.supabase.co',REFA_SUPABASE_KEY='sb_publishable_4iQYNEKrdE8JkiA0ZdGSgQ_uCcokAzE';const sb=supabase.createClient(REFA_SUPABASE_URL,REFA_SUPABASE_KEY);let me=null,peopleRes=[],deb;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* Refa network-image cache + loading placeholder + graceful error state */
@@ -3105,8 +3105,8 @@ async function loadMe(u){me=u;const {data}=await sb.from('profiles').select('*')
 async function saveProfile(){const un=$('#un').value.trim().toLowerCase().replace(/[^a-z0-9_.]/g,'');const row={username:un||null,first_name:$('#fn').value.trim(),last_name:$('#ln').value.trim(),nickname:$('#nk').value.trim(),birth_date:$('#bd2').value||null,city:$('#ct').value.trim(),website:$('#wb').value.trim(),gender:$('#gd').value,bio:$('#bi').value.trim()};const {error}=await sb.from('profiles').update(row).eq('id',me.id);if(error){toast(error.code==='23505'?t('taken'):error.message);return}P={...P,un:row.username||'',fn:row.first_name,ln:row.last_name,nk:row.nickname,bd:row.birth_date||'',ct:row.city,bi:row.bio,wb:row.website,gd:row.gender};renderProfile();renderStories();tab('profile');toast(t('saveToast'))}
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function showG(id){['lgp','sgp','fgp'].forEach(g=>$('#'+g).classList.toggle('hide',g!==id))}
-async function login(){const e=$('#em').value.trim(),p=$('#pw').value;if(!e||!p){$('#err').textContent=t('errFill');return}$('#err').textContent='';const {data,error}=await sb.auth.signInWithPassword({email:e,password:p});if(error){$('#err').textContent=error.message;return}await activateAuthenticatedUser(data.user)}
-async function signup(){const a=$('#se').value.trim(),p=$('#sp').value,q=$('#sq').value;const m=!a||!p?t('errFill'):p.length<6?t('errPw'):p!==q?t('errMatch'):'';$('#serr').textContent=m;if(m)return;const {data,error}=await sb.auth.signUp({email:a,password:p});if(error){$('#serr').textContent=error.message;return}if(!data.session){toast(t('checkMail'));showG('lgp');return}await activateAuthenticatedUser(data.user);openEdit()}
+async function login(){const e=$('#em').value.trim(),p=$('#pw').value;if(!e||!p){$('#err').textContent=t('errFill');return}$('#err').textContent='';const {data,error}=await sb.auth.signInWithPassword({email:e,password:p});if(error){$('#err').textContent=error.message;return}await loadMe(data.user);enter()}
+async function signup(){const a=$('#se').value.trim(),p=$('#sp').value,q=$('#sq').value;const m=!a||!p?t('errFill'):p.length<6?t('errPw'):p!==q?t('errMatch'):'';$('#serr').textContent=m;if(m)return;const {data,error}=await sb.auth.signUp({email:a,password:p});if(error){$('#serr').textContent=error.message;return}if(!data.session){toast(t('checkMail'));showG('lgp');return}await loadMe(data.user);enter();openEdit()}
 async function renderFl(){const ids=[...(flMode==='followers'?followers:flMode==='blocked'?blocked:following)];$('#flt').textContent=t(flMode);if(!ids.length){$('#flb').innerHTML=`<div class="note">${t('none')}</div>`;return}const {data}=await sb.from('profiles').select('id,username,first_name,last_name,avatar_url,is_verified').in('id',ids);$('#flb').innerHTML=(data||[]).map((u,i)=>`<div class="row" data-uid="${u.id}">${av2(u,i)}<div class="g"><b>${esc(dn(u))}</b>${vbf(u.is_verified)}<small>${esc((u.username||'').replace(/^@/,''))}</small></div>${flMode==='blocked'?`<button class="fb o" data-ub="${u.id}">${t('unblock')}</button>`:`<button class="fb ${fcls(u.id)}" data-f="${u.id}">${ftxt(u.id)}</button><button class="fb o" data-dm="${u.id}" aria-label="Message">${IC.msg}</button>`}</div>`).join('')}
 async function openCm(pid){curPost=pid;$('#cm').classList.add('on');await renderCm()}
 async function renderCm(){const {data}=await sb.from('comments').select('id,body,created_at,user_id,profiles(id,username,first_name,last_name,avatar_url,is_verified)').eq('post_id',curPost).order('created_at',{ascending:true});$('#cl').innerHTML=(data||[]).filter(c=>!blocked.has(c.user_id)).map(c=>{const u=c.profiles||{};return `<div class="m" data-uid="${c.user_id}"><b>${esc(dn(u))}</b>${vbf(u.is_verified)}${(me&&(c.user_id===me.id||S.admin))?` <button data-cdel="${c.id}" style="background:none;border:0;cursor:pointer;margin-inline-start:8px" aria-label="Delete">${IC.trash}</button>`:''}<br>${(()=>{try{const z=JSON.parse(c.body);return z&&z.type==='giphy'?`<img class=\"giphy-inline\" src=\"${esc(z.url)}\" alt=\"GIPHY sticker\" loading=\"lazy\">`:esc(c.body)}catch(_){return esc(c.body)}})()}</div>`}).join('')||`<div class="note">${t('noCm')}</div>`;$('#cl').scrollTop=1e5}
@@ -3114,17 +3114,6 @@ function bumpCm(d){const p=feedRows.find(r=>r.id===curPost);if(p){const n=Math.m
 async function addCm(){const v=$('#ci').value.trim();if(!v||!curPost||!me)return;$('#ci').value='';const {error}=await sb.from('comments').insert({post_id:curPost,user_id:me.id,body:v});if(error){toast(error.message);$('#ci').value=v;return}bumpCm(1);renderCm()}
 let sharedPostHandled=false;function openSharedPostIfAny(){if(sharedPostHandled||!me)return;const id=new URLSearchParams(location.search).get('post');if(!id)return;sharedPostHandled=true;setTimeout(()=>openGridPost(id),450)}
 function enter(){$('#login').classList.remove('on');$('#app').classList.add('on');renderStories();openSharedPostIfAny()}
-let authActivationPromise=null;
-async function activateAuthenticatedUser(user){
- if(!user)return;
- if(me&&me.id===user.id&&$('#app').classList.contains('on'))return;
- if(authActivationPromise)return authActivationPromise;
- authActivationPromise=(async()=>{
-  try{await loadMe(user);enter();document.body.classList.remove('auth-pending')}
-  catch(error){console.error('Refa sign-in activation failed:',error);me=null;$('#login').classList.add('on');$('#app').classList.remove('on');toast('تم تسجيل الدخول لكن تعذّر تحميل بيانات الحساب. تحقق من الاتصال ثم أعد المحاولة.')}
- })();
- try{return await authActivationPromise}finally{authActivationPromise=null}
-}
 function tab(x){if(x!=='reels')stopReelPlayback();if($('#postViewer')?.classList.contains('on'))closeGridPost();tabNow=x;if(x==='search')doSearch();if(x==='home'&&me){loadFeed();loadStories()}$$('.pg').forEach(p=>p.classList.toggle('on',p.id===x));$$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===x));$$('.ov').forEach(o=>o.classList.remove('on'))}
 
 /* Refa custom confirm dialog (replaces native confirm) */
@@ -3962,17 +3951,10 @@ try{
   initialLang=['ar','fr'].includes(browserLang)?browserLang:'en';
 }
 setLang(initialLang);
-sb.auth.onAuthStateChange((ev,ss)=>{
- if((ev==='SIGNED_IN'||ev==='INITIAL_SESSION')&&ss?.user){
-  Promise.resolve().then(()=>activateAuthenticatedUser(ss.user));
- }
- if(ev==='PASSWORD_RECOVERY'&&ss?.user){
-  Promise.resolve().then(async()=>{await activateAuthenticatedUser(ss.user);$('#cperr').textContent='';$('#cpw').classList.add('on')});
- }
-});
+sb.auth.onAuthStateChange(async(ev,ss)=>{if(ev==='PASSWORD_RECOVERY'&&ss){await loadMe(ss.user);enter();$('#cperr').textContent='';$('#cpw').classList.add('on')}});
 sb.auth.getSession().then(async({data,error})=>{
  if(error)console.warn('Session restore:',error.message);
- if(data?.session?.user)await activateAuthenticatedUser(data.session.user);
+ if(data&&data.session&&!me){await loadMe(data.session.user);enter()}
 }).catch(error=>{console.warn('Session restore failed:',error)}).finally(()=>{
  document.body.classList.remove('auth-pending');
 });
