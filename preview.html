@@ -2236,6 +2236,23 @@ body.auth-pending:after{
 #app:has(#reels.on) .nav button{color:#52645c}
 #app:has(#reels.on) .nav button.on{color:#356d5b}
 @media(min-width:900px){#app:has(#reels.on) .reel{height:100%;min-height:100%;padding-top:78px;padding-bottom:92px}}
+
+/* Mobile viewport edge-to-edge: remove the centered 440px app frame */
+@media (max-width:899px){
+  html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+  body{margin:0;background:var(--bg)}
+  #app.screen,#login.screen{
+    width:100vw!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+    left:0!important;
+    right:0!important;
+  }
+  #app.screen{background:var(--bg)}
+  #app.reels-mode,body:has(#app.reels-mode){background:#000!important}
+  #app.reels-mode #reels.on{background:#000!important}
+}
 </style>
 </head>
 <body class="auth-pending">
