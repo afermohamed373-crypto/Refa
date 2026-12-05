@@ -2624,7 +2624,7 @@ const isVid=u=>/\.(mp4|webm|mov|m4v|3gp)(\?|$)/i.test(u||'');
 let feedRows=[],feedOffset=0,feedHasMore=true,feedLoading=false,feedMoreObserver=null,reelRows=[],reelOffset=0,reelHasMore=true,reelLoading=false,reelMoreObserver=null,reelSoundOn=false,reelLoadPromise=Promise.resolve(),exploreViewCounts={},nFile=null,nPreviewObjectUrl=null,nVideoDuration=0,nVideoThumb=null,repostRows=[],repostCounts={},repostLoadError=null,reelObserver=null;
 let exploreRows=[],exploreOffset=0,exploreHasMore=true,exploreLoading=false,exploreHasLoaded=false,exploreLoadError=null,searchPostRows=[],searchSerial=0;
 function stopReelPlayback(){document.querySelectorAll('#reels video[data-reel-media]').forEach(v=>{v.pause();v.muted=true;try{v.currentTime=0}catch(_){}})}
-function playReelWithSound(v){if(!v)return;v.muted=false;v.volume=1;const p=v.play();if(p&&typeof p.catch==='function')p.catch(()=>{v.muted=true;v.play().catch(()=>{});reelSoundOn=false})}
+function playReelWithSound(v){if(!v)return;reelSoundOn=true;v.muted=false;v.volume=1;const p=v.play();if(p&&typeof p.catch==='function')p.catch(()=>{v.muted=true;v.play().catch(()=>{});reelSoundOn=false})}
 function playVisibleHomeWithSound(){const videos=[...document.querySelectorAll('#feed video[data-home-reel]')];const v=videos.find(x=>{const r=x.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.height>0});if(!v)return;videos.forEach(x=>{if(x!==v){x.pause();x.muted=true}});v.muted=false;v.volume=1;if(v.paused)v.play().catch(()=>{})}
 document.addEventListener('keydown',e=>{if(e.key==='AudioVolumeUp'||e.key==='VolumeUp'||e.code==='AudioVolumeUp'){if(tabNow==='home')playVisibleHomeWithSound()}},true);
 function stopHomePlayback(){document.querySelectorAll('#feed video[data-home-reel]').forEach(v=>{v.pause();v.muted=true})}
@@ -4026,7 +4026,7 @@ else if(b=c('[data-repost]')){e.preventDefault();e.stopPropagation();await toggl
 else if(b=c('[data-unrepost]')){e.preventDefault();e.stopPropagation();const {error}=await sb.from('post_reposts').delete().eq('id',b.dataset.unrepost).eq('user_id',me.id);if(error)toast(error.message);else{toast(t('repostRemoved'));await loadMyPosts();renderFeed();renderReels()}}
 else if(b=c('[data-reel-like]')){e.preventDefault();e.stopPropagation();await toggleReelLike(b.dataset.reelLike)}
 else if(b=c('[data-share-post]')){e.preventDefault();e.stopPropagation();await sharePostLink(b.dataset.sharePost)}
-else if(c('#reels video[data-reel-media]')){const v=c('#reels video[data-reel-media]');if(v.paused)v.play().catch(()=>{});else v.pause()}
+else if(c('#reels video[data-reel-media]')){const v=c('#reels video[data-reel-media]');if(v.muted){reelSoundOn=true;v.muted=false;v.volume=1;v.play().catch(()=>{v.muted=true;reelSoundOn=false})}else if(v.paused)v.play().catch(()=>{});else v.pause()}
 else if(c('#mr')){notes.forEach(n=>n.u=0);renderNotes();if(me)sb.from('notifications').update({read:true}).eq('user_id',me.id).eq('read',false)}
 else if(b=c('[data-acc],[data-dec]')){const acc=!!b.dataset.acc,id=b.dataset.acc||b.dataset.dec;if(acc){const {error}=await sb.from('follows').update({status:'accepted'}).match({follower_id:id,following_id:me.id});if(error){toast(error.message);return}}else{await sb.from('follows').delete().match({follower_id:id,following_id:me.id})}await sb.from('notifications').delete().match({user_id:me.id,actor_id:id,type:'request'});await loadCounts();loadNotes()}
 else if(c('#setBtn'))$('#set').classList.add('on');
