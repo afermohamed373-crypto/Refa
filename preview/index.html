@@ -3022,14 +3022,14 @@ function exploreGridMarkup(rows){
 }
 function renderSearch(){
  const q=($('#q')?.value||'').trim().toLocaleLowerCase();
- const chipLabels=[['all','all'],['people','people'],['tags','tags'],['reels','reels']];
- $('#chips').innerHTML=chipLabels.map(([key,label])=>`<button type="button" class="chip ${chip===key?'on':''}" data-ch="${key}">${key==='all'?t('exploreTitle'):t(label)}</button>`).join('');
+ const chipLabels=[['all','all']];
+ $('#chips').innerHTML=chipLabels.map(([key,label])=>`<button type="button" class="chip ${chip===key?'on':''}" data-ch="${key}">${'لك'}</button>`).join('');
  const rows=(q?searchPostRows:exploreRows).filter(canShowInExplore);
  const postRows=chip==='reels'?rows.filter(p=>p.kind==='clip'):rows;
  const tags=exploreTags(rows).filter(([tag])=>!q||tag.includes(q.replace(/^#/,'').toLocaleLowerCase()));
  let html='';
  if(!q&&chip==='all'){
-  html+=`<div class="explore-intro"><div><span>REFA DISCOVER</span><h2>${t('exploreTitle')}</h2><p>${t('exploreHint')}</p></div></div>`;
+  html+=`<div class="explore-intro"><div><span>REFA DISCOVER</span><h2>لك</h2><p>${t('exploreHint')}</p></div></div>`;
  }else if(q){html+=`<div class="explore-section-title">${t('searchResults')}</div>`}
  if((chip==='all'||chip==='people')&&q){
   html+=`<div class="explore-section-title">${t('searchPeople')}</div>`;
@@ -3058,6 +3058,17 @@ function renderSearch(){
  if(!html)html=`<div class="note">${q?t('noRes'):t('noExplore')}</div>`;
  $('#res').innerHTML=html;
 }
+async function loadExploreMetrics(rows){
+ exploreViewCounts={};const ids=rows.map(p=>p.id),clips=rows.filter(p=>p.kind==='clip').map(p=>p.id),posts=rows.filter(p=>p.kind!=='clip').map(p=>p.id);const jobs=[];
+ if(posts.length)jobs.push(sb.from('post_views').select('post_id').in('post_id',posts).limit(5000).then(r=>({kind:'post',...r})));
+ if(clips.length)jobs.push(sb.from('reel_views').select('post_id').in('post_id',clips).limit(5000).then(r=>({kind:'clip',...r})));
+ const results=await Promise.all(jobs);for(const result of results){if(result.error){console.warn('Refa discovery metrics:',result.error);continue}for(const row of result.data||[])exploreViewCounts[row.post_id]=(exploreViewCounts[row.post_id]||0)+1}
+}
+function rankExploreRows(rows){
+ const now=Date.now(),likedAuthors=new Set(rows.filter(p=>me&&p.likes?.some(l=>l.user_id===me.id)).map(p=>p.user_id));
+ const score=p=>{const age=Math.max(0,(now-new Date(p.created_at||now).getTime())/3600000),fresh=Math.max(0,5-age/18),views=exploreViewCounts[p.id]||0,likes=p.likes?.length||0,comments=p.comments?.[0]?.count||0,followed=following.has(p.user_id)?2.5:0,interest=likedAuthors.has(p.user_id)?1.8:0;return Math.log1p(views)*1.7+Math.log1p(likes)*2.8+Math.log1p(comments)*2.4+fresh+followed+interest};
+ return rows.slice().sort((a,b)=>score(b)-score(a));
+}
 async function loadExplore(reset=false){
  if(exploreLoading)return;
  if(!me)return;
@@ -3065,12 +3076,14 @@ async function loadExplore(reset=false){
  if(!exploreHasMore&&!reset){renderSearch();return}
  exploreLoading=true;exploreLoadError=null;renderSearch();
  const from=exploreOffset,to=from+35;
- const selection='id,user_id,kind,image_url,thumbnail_url,caption,created_at,profiles(id,username,first_name,last_name,avatar_url,is_verified,account_type),likes(user_id),comments(count)';
+ const selection=FEED_SELECT;
  try{
   const {data,error}=await sb.from('posts').select(selection).in('kind',['post','clip']).order('created_at',{ascending:false}).range(from,to);
   if(error)throw error;
   const page=(data||[]).filter(canShowInExplore);
   exploreRows=reset?page:[...exploreRows,...page];
+  await loadExploreMetrics(exploreRows);
+  exploreRows=rankExploreRows(exploreRows);
   exploreOffset=from+(data||[]).length;
   exploreHasMore=(data||[]).length===36;
   exploreHasLoaded=true;
