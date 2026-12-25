@@ -2268,7 +2268,10 @@ body.auth-pending:after{
 #app.reels-mode #reels .reel{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
 \n#notifs .row.is-unread{background:rgba(112,126,64,.20);border-inline-start:3px solid #78834a;border-radius:12px}
 #notifs .row.is-unread .g{font-weight:600}
-#cm{z-index:10!important}\n</style>
+#cm{position:fixed!important;inset:0!important;z-index:100!important;overflow:hidden!important;padding-bottom:env(safe-area-inset-bottom,0px)}
+#cm .top{flex:0 0 auto}
+#cm #cl{flex:1 1 auto;min-height:0;overflow-y:auto;padding-bottom:18px}
+#cm .send{position:relative;z-index:2;flex:0 0 auto;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}\n</style>
 </head>
 <body class="auth-pending">
 <script>
