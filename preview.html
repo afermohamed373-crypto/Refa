@@ -3056,9 +3056,14 @@ function toggleChatMediaSelection(index){
 }
 async function downloadSelectedChatMedia(){
  const selected=chatMediaViewerItems.filter(item=>chatMediaSelectedIds.has(item.m.id));if(!selected.length)return;
+ const images=selected.filter(item=>item.payload.kind!=='video'),skipped=selected.length-images.length;
  const button=$('#cmcDownloadSelected');button.disabled=true;
- for(let i=0;i<selected.length;i++){const item=selected[i];await downloadChatMedia(item.payload.url,item.payload.kind);}
- toast(`بدأ تنزيل ${selected.length} عنصر${selected.length===1?'':'اً'}`);
+ try{
+  for(let i=0;i<images.length;i++){const item=images[i];await downloadChatMedia(item.payload.url,item.payload.kind);}
+  if(images.length&&skipped)toast(`بدأ تنزيل ${images.length} ملفاً؛ تم تخطي ${skipped} مقطع فيديو`);
+  else if(images.length)toast(`بدأ تنزيل ${images.length} ملف${images.length===1?'اً':''}`);
+  else toast('تنزيل مقاطع الفيديو غير متاح في Refa');
+ }finally{button.disabled=false;}
 }
 function renderChatMediaCenter(tab=chatMediaCenterTab){
  chatMediaCenterTab=tab;const data=chatCenterItems(),content=$('#cmcContent');
