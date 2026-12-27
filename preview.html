@@ -3111,7 +3111,7 @@ function exploreGridMarkup(rows){
   const media=video&&!post.thumbnail_url
    ?`<video src="${esc(post.image_url)}#t=0.15" muted playsinline preload="metadata" aria-hidden="true"></video>`
    :`<img src="${esc(thumb)}" alt="" loading="lazy" decoding="async">`;
-  return `<button type="button" class="explore-tile" data-explore-post="${esc(post.id)}" aria-label="${video?'Reel':'Post'} ${i+1}">${media}<span class="explore-tile-kind">${video?PROFILE_ICONS.play:PROFILE_ICONS.post}</span><span class="explore-tile-shade"><b>${esc((post.caption||'').slice(0,80))}</b><small>${esc(dn(post.profiles||{}))}</small></span></button>`;
+  return `<button type="button" class="explore-tile" data-explore-post="${esc(post.id)}" data-explore-kind="${video?'clip':'post'}" aria-label="${video?'Reel':'Post'} ${i+1}">${media}<span class="explore-tile-kind">${video?PROFILE_ICONS.play:PROFILE_ICONS.post}</span><span class="explore-tile-shade"><b>${esc((post.caption||'').slice(0,80))}</b><small>${esc(dn(post.profiles||{}))}</small></span></button>`;
  }).join('')}</div>`;
 }
 function renderSearch(){
@@ -4030,7 +4030,7 @@ else if(b=c('.lk')){b.textContent=b.textContent==='♡'?'♥':'♡'}
 else if(b=c('[data-ch]')){chip=b.dataset.ch;doSearch()}
 else if(b=c('[data-search-tag]')){$('#q').value=b.dataset.searchTag;chip='all';doSearch() }
 else if(c('#exploreLoadMore')){loadExplore(false)}
-else if(b=c('[data-explore-post]')){openGridPost(b.dataset.explorePost)}
+else if(b=c('[data-explore-post]')){if(b.dataset.exploreKind==='clip')await openReelAt(b.dataset.explorePost);else openGridPost(b.dataset.explorePost)}
 else if(b=c('[data-f]')){const id=b.dataset.f;if(!me)return;if(following.has(id)||pendingOut.has(id)){await sb.from('follows').delete().match({follower_id:me.id,following_id:id});following.delete(id);pendingOut.delete(id)}else{const {data,error}=await sb.from('follows').insert({follower_id:me.id,following_id:id}).select('status').single();if(error){toast(error.message);return}if(data&&data.status==='pending'){pendingOut.add(id);toast(t('requestSent'))}else following.add(id)}renderSearch();renderProfile();renderReels();renderHomeSuggestions();if($('#fl').classList.contains('on'))renderFl();if($('#up').classList.contains('on'))openUser(id)}
 else if(b=c('[data-blk]')){const id=b.dataset.blk;if(!me)return;if(blocked.has(id)){await sb.from('blocks').delete().match({blocker_id:me.id,blocked_id:id});blocked.delete(id);toast(t('unblocked'))}else{if(!await askConfirm(t('blockAsk')))return;const {error}=await sb.from('blocks').insert({blocker_id:me.id,blocked_id:id});if(error){toast(error.message);return}blocked.add(id);toast(t('blockedDone'))}await loadCounts();loadFeed();buildConvs();if($('#up').classList.contains('on'))openUser(id)}
 else if(b=c('[data-ub]')){await sb.from('blocks').delete().match({blocker_id:me.id,blocked_id:b.dataset.ub});blocked.delete(b.dataset.ub);toast(t('unblocked'));renderFl();renderSet();loadFeed()}
