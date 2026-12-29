@@ -2672,6 +2672,38 @@ function renderHomeCopy(){const words={
  discover:['Discover','اكتشف','Découvrir']
 };const ix={en:0,ar:1,fr:2}[L]??0;$$('[data-home-copy]').forEach(el=>{const v=words[el.dataset.homeCopy];if(v)el.textContent=v[ix]})}
 const REFA_STATIC_TEXT={
+'Refa · مساحة تجمعنا':['Refa · A space that brings us together','Refa · مساحة تجمعنا','Refa · Un espace qui nous rassemble'],
+'شارك بلطف، وتواصل بطريقتك.':['Share kindly and connect your way.','شارك بلطف، وتواصل بطريقتك.','Partagez avec bienveillance et échangez à votre façon.'],
+'ابحث في هذه المحادثة…':['Search this conversation…','ابحث في هذه المحادثة…','Rechercher dans cette conversation…'],
+'رد على القصة...':['Reply to story...','رد على القصة...','Répondre à la story...'],
+'ابحث عن GIF أو ستيكر...':['Search for a GIF or sticker...','ابحث عن GIF أو ملصق...','Rechercher un GIF ou un autocollant...'],
+'التنقّل الرئيسي':['Main navigation','التنقّل الرئيسي','Navigation principale'],
+'الرئيسية':['Home','الرئيسية','Accueil'],
+'ريلز':['Reels','ريلز','Reels'],
+'الرسائل':['Messages','الرسائل','Messages'],
+'الملف الشخصي':['Profile','الملف الشخصي','Profil'],
+'خيارات الرسالة':['Message options','خيارات الرسالة','Options du message'],
+'إغلاق':['Close','إغلاق','Fermer'],
+'تنزيل الوسائط':['Download media','تنزيل الوسائط','Télécharger le média'],
+'السابق':['Previous','السابق','Précédent'],
+'التالي':['Next','التالي','Suivant'],
+'الانتقال إلى الرسالة الأصلية':['Go to original message','الانتقال إلى الرسالة الأصلية','Aller au message d’origine'],
+'البحث في المحادثة':['Search conversation','البحث في المحادثة','Rechercher dans la conversation'],
+'إلغاء التثبيت':['Unpin','إلغاء التثبيت','Désépingler'],
+'إرفاق وسائط':['Attach media','إرفاق وسائط','Joindre un média'],
+'إرفاق':['Attach','إرفاق','Joindre'],
+'رسالة صوتية':['Voice message','رسالة صوتية','Message vocal'],
+'اختيار صورة أو فيديو للغلاف':['Choose a cover photo or video','اختيار صورة أو فيديو للغلاف','Choisir une photo ou une vidéo de couverture'],
+'نوع النشر':['Post type','نوع النشر','Type de publication'],
+'اقتصاص صورة الملف الشخصي':['Crop profile photo','اقتصاص صورة الملف الشخصي','Recadrer la photo de profil'],
+'تنزيل':['Download','تنزيل','Télécharger'],
+'صورة':['Image','صورة','Image'],
+'معاينة صورة الغلاف':['Cover image preview','معاينة صورة الغلاف','Aperçu de la couverture'],
+'الكاميرا':['Camera','الكاميرا','Caméra'],
+'المعرض':['Gallery','المعرض','Galerie'],
+'الملفات':['Files','الملفات','Fichiers'],
+'العربية':['Arabic','العربية','Arabe'],
+
 'جارٍ تحميل الاقتراحات…':['Loading suggestions…','جارٍ تحميل الاقتراحات…','Chargement des suggestions…'],
 'الرسالة الأصلية':['Original message','الرسالة الأصلية','Message d’origine'],
 'سمات الدردشة':['Chat themes','سمات الدردشة','Thèmes de discussion'],
@@ -2778,10 +2810,10 @@ function translateStaticUi(root=document){
  const ix=IX[L]??0,skip='#feed,#reels,#ml,#notifs,#stories,#sv,#upb,#postViewerComments,#cmcGrid,#chatMediaViewer';
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
  nodes.forEach(node=>{const parent=node.parentElement;if(!parent||parent.closest(skip)||/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/.test(parent.tagName))return;const raw=node.nodeValue,trim=raw.trim(),tr=REFA_STATIC_TEXT[trim];if(tr){const start=raw.indexOf(trim);node.nodeValue=raw.slice(0,start)+tr[ix]+raw.slice(start+trim.length)}});
- root.querySelectorAll?.('[title],[aria-label]').forEach(el=>{if(el.closest(skip))return;['title','aria-label'].forEach(attr=>{const tr=REFA_STATIC_TEXT[el.getAttribute(attr)];if(tr)el.setAttribute(attr,tr[ix])})});
+ root.querySelectorAll?.('[title],[aria-label],[placeholder],[alt]').forEach(el=>{if(el.closest(skip))return;['title','aria-label','placeholder','alt'].forEach(attr=>{const raw=el.getAttribute(attr),tr=raw&&REFA_STATIC_TEXT[raw];if(tr&&raw!==tr[ix])el.setAttribute(attr,tr[ix])})});
 }
-const refaStaticTextObserver=new MutationObserver(records=>{for(const rec of records)rec.addedNodes.forEach(node=>{if(node.nodeType===1)translateStaticUi(node);else if(node.nodeType===3)translateStaticUi(node.parentElement||document)})});
-refaStaticTextObserver.observe(document.documentElement,{childList:true,subtree:true});
+const refaStaticTextObserver=new MutationObserver(records=>{for(const rec of records){if(rec.type==='attributes'){translateStaticUi(rec.target.parentElement||document);continue}rec.addedNodes.forEach(node=>{if(node.nodeType===1)translateStaticUi(node);else if(node.nodeType===3)translateStaticUi(node.parentElement||document)})}});
+refaStaticTextObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['title','aria-label','placeholder','alt']});
 function setLang(l){l=['en','ar','fr'].includes(l)?l:'en';L=l;try{localStorage.setItem('refa_language',l)}catch(_){}document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';$$('[data-lg]').forEach(b=>b.classList.toggle('on',b.dataset.lg===l));
 $$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));renderHomeCopy();renderAll();translateStaticUi(document)}
 function fillReasons(){$('#rreason').innerHTML=['spam','harassment','sexual','violence','fake','other'].map(k=>`<option value="${k}">${t('r_'+k)}</option>`).join('')}
