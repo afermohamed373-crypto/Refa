@@ -2273,7 +2273,53 @@ body.auth-pending:after{
 #cm{position:fixed!important;inset:0!important;z-index:100!important;overflow:hidden!important;padding-bottom:env(safe-area-inset-bottom,0px)}
 #cm .top{flex:0 0 auto}
 #cm #cl{flex:1 1 auto;min-height:0;overflow-y:auto;padding-bottom:18px}
-#cm .send{position:relative;z-index:2;flex:0 0 auto;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}\n</style>
+#cm .send{position:relative;z-index:2;flex:0 0 auto;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}\n
+/* Refa GIPHY picker: stable, non-overlapping result tiles on mobile */
+#giphyPicker{box-sizing:border-box;isolation:isolate}
+#giphyPicker .gifg{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-rows:clamp(82px,25vw,118px)!important;
+  align-content:start;
+  align-items:stretch;
+  gap:7px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  padding:1px 1px 5px;
+}
+#giphyPicker .gifcell{
+  position:relative;
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  aspect-ratio:auto;
+  padding:0!important;
+  margin:0!important;
+  overflow:hidden;
+  border-radius:11px;
+  line-height:0;
+}
+#giphyPicker .gifcell img{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  max-width:none;
+  max-height:none;
+  object-fit:cover;
+}
+#giphyPicker .giphy-credit{flex:none}
+#giphyPicker .gifsearch{flex:none}
+#giphyPicker .giphy-tabs{flex:none}
+@media(max-width:700px){
+  #giphyPicker{max-height:56dvh}
+  #giphyPicker .gifg{grid-auto-rows:clamp(78px,24vw,108px)!important;max-height:32dvh}
+}
+
+</style>
 </head>
 <body class="auth-pending">
 <script>
