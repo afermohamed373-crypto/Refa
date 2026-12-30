@@ -2804,8 +2804,7 @@ const REFA_STATIC_TEXT={
 'أفضل 15 ث':['Top 15 sec','أفضل 15 ثانية','Meilleures 15 s'],
 'إضافة للقصة':['Add to story','إضافة إلى القصة','Ajouter à la story'],
 'حفظ':['Save','حفظ','Enregistrer'],
-'تابع أشخاصاً أولاً لتتمكن من إضافتهم هنا':['Follow people first to add them here','تابع أشخاصًا أولاً لتتمكن من إضافتهم هنا','Suivez d’abord des personnes pour pouvoir les ajouter ici']
-}
+'تابع أشخاصاً أولاً لتتمكن من إضافتهم هنا':['Follow people first to add them here','تابع أشخاصًا أولاً لتتمكن من إضافتهم هنا','Suivez d’abord des personnes pour pouvoir les ajouter ici'],
 'نسخ':["Copy","نسخ","Copier"],
 'إعادة توجيه':["Forward","إعادة توجيه","Transférer"],
 'رد':["Reply","رد","Répondre"],
@@ -2814,7 +2813,8 @@ const REFA_STATIC_TEXT={
 'اكتب رسالة…':["Write a message…","اكتب رسالة…","Écrire un message…"],
 'اكتب تعليقًا…':["Write a comment…","اكتب تعليقًا…","Écrire un commentaire…"],
 'أضف تعليقًا…':["Add a comment…","أضف تعليقًا…","Ajouter un commentaire…"],
-'اختيار ملف':["Choose file","اختيار ملف","Choisir un fichier"],;
+'اختيار ملف':["Choose file","اختيار ملف","Choisir un fichier"]
+};
 function translateStaticUi(root=document){
  const ix=IX[L]??0,skip='#feed,#reels,#ml,#notifs,#stories,#sv,#upb,#postViewerComments,#cmcGrid,#chatMediaViewer';
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
