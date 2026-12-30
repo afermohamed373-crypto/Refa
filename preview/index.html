@@ -3433,8 +3433,8 @@ function renderSearch(){
 async function loadExploreMetrics(rows){
  exploreViewCounts={};const ids=rows.map(p=>p.id),clips=rows.filter(p=>p.kind==='clip'||isVid(p.image_url)).map(p=>p.id),posts=rows.filter(p=>p.kind!=='clip'&&!isVid(p.image_url)).map(p=>p.id);const jobs=[];
  if(posts.length)jobs.push(sb.from('post_views').select('post_id').in('post_id',posts).limit(5000).then(r=>({kind:'post',...r})));
- if(clips.length)jobs.push(sb.from('reel_views').select('post_id').in('post_id',clips).limit(5000).then(r=>({kind:'clip',...r})));
- const results=await Promise.all(jobs);for(const result of results){if(result.error){console.warn('Refa discovery metrics:',result.error);continue}for(const row of result.data||[])exploreViewCounts[row.post_id]=(exploreViewCounts[row.post_id]||0)+1}
+ if(clips.length)jobs.push(sb.rpc('get_reel_view_counts',{p_post_ids:clips}).then(r=>({kind:'clip',...r})));
+ const results=await Promise.all(jobs);for(const result of results){if(result.error){console.warn('Refa discovery metrics:',result.error);continue}for(const row of result.data||[]){if(result.kind==='clip')exploreViewCounts[row.post_id]=Number(row.views_count)||0;else exploreViewCounts[row.post_id]=(exploreViewCounts[row.post_id]||0)+1}}
 }
 function rankExploreRows(rows){
  const now=Date.now(),likedAuthors=new Set([...rows,...feedRows].filter(p=>me&&p.likes?.some(l=>l.user_id===me.id)).map(p=>p.user_id));
