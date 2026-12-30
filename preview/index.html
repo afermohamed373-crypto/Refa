@@ -3294,12 +3294,13 @@ function groupChatCenterItems(items){
  }
  return groups;
 }
-function showChatMediaViewer(index){
+async function showChatMediaViewer(index){
  const item=chatMediaViewerItems[index];if(!item)return;
+ let mediaUrl=item.payload.url||'';if(item.payload.storage_path){try{mediaUrl=await getChatPrivateUrl(item.payload.storage_path)}catch(err){toast('تعذّر فتح المرفق الخاص');return}}
  chatMediaViewerIndex=index;
  const isVideo=item.payload.kind==='video',img=$('#chatMediaFull'),vv=$('#chatMediaFullVideo');
  img.style.display=isVideo?'none':'block';vv.style.display=isVideo?'block':'none';
- if(isVideo){vv.src=item.payload.url;vv.load()}else{vv.pause();vv.removeAttribute('src');vv.load();img.src=item.payload.url}
+ if(isVideo){vv.src=mediaUrl;vv.load()}else{vv.pause();vv.removeAttribute('src');vv.load();img.src=mediaUrl}
  $('#chatMediaDownload').dataset.kind=isVideo?'video':'image';$('#chatMediaDownload').style.display=isVideo?'none':'';
  $('#chatMediaJump').dataset.msgId=item.m.id;
  $('#chatMediaPosition').textContent=`${index+1} / ${chatMediaViewerItems.length}`;
@@ -3336,7 +3337,7 @@ async function downloadSelectedChatMedia(){
  const images=selected.filter(item=>item.payload.kind!=='video'),skipped=selected.length-images.length;
  const button=$('#cmcDownloadSelected');button.disabled=true;
  try{
-  for(let i=0;i<images.length;i++){const item=images[i];await downloadChatMedia(item.payload.url,item.payload.kind);}
+  for(let i=0;i<images.length;i++){const item=images[i];await downloadChatMedia(item.payload.storage_path?await getChatPrivateUrl(item.payload.storage_path):item.payload.url,item.payload.kind);}
   if(images.length&&skipped)toast(`بدأ تنزيل ${images.length} ملفاً؛ تم تخطي ${skipped} مقطع فيديو`);
   else if(images.length)toast(`بدأ تنزيل ${images.length} ملف${images.length===1?'اً':''}`);
   else toast('تنزيل مقاطع الفيديو غير متاح في Refa');
@@ -3347,8 +3348,8 @@ function renderChatMediaCenter(tab=chatMediaCenterTab){
  $$('#chatMediaCenter [data-cmc-tab]').forEach(b=>b.classList.toggle('on',b.dataset.cmcTab===tab));
  if(!content)return;
  if(tab==='media'){
-  content.innerHTML=data.media.length?groupChatCenterItems(data.media).map(g=>`<section class="cmc-date-group"><div class="cmc-date-title">${esc(g.label)}</div><div class="cmc-grid">${g.items.map(({m,payload})=>{const i=data.media.findIndex(x=>x.m.id===m.id);return payload.kind==='image'?`<button type="button" class="cmc-thumb${chatMediaSelectedIds.has(m.id)?' is-selected':''}" data-cmc-index="${i}" aria-label="${translateUiText('فتح الصورة')}"><img src="${esc(payload.url)}" loading="lazy" alt="${translateUiText('صورة مشتركة')}"></button>`:`<button type="button" class="cmc-thumb${chatMediaSelectedIds.has(m.id)?' is-selected':''}" data-cmc-index="${i}" aria-label="${translateUiText('فتح الفيديو')}"><video src="${esc(payload.url)}#t=0.1" muted playsinline preload="metadata"></video><span class="cmc-play"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></button>`}).join('')}</div></section>`).join(''):'<div class="cmc-empty">'+translateUiText('لا توجد صور أو فيديوهات مشتركة بعد')+'</div>';
-  chatMediaViewerItems=data.media;updateChatMediaSelectionUI();return;
+  content.innerHTML=data.media.length?groupChatCenterItems(data.media).map(g=>`<section class="cmc-date-group"><div class="cmc-date-title">${esc(g.label)}</div><div class="cmc-grid">${g.items.map(({m,payload})=>{const i=data.media.findIndex(x=>x.m.id===m.id);return payload.kind==='image'?`<button type="button" class="cmc-thumb${chatMediaSelectedIds.has(m.id)?' is-selected':''}" data-cmc-index="${i}" aria-label="${translateUiText('فتح الصورة')}"><img ${payload.storage_path?'data-chat-private-path="'+esc(payload.storage_path)+'"':'src="'+esc(payload.url||'')+'"'} loading="lazy" alt="${translateUiText('صورة مشتركة')}"></button>`:`<button type="button" class="cmc-thumb${chatMediaSelectedIds.has(m.id)?' is-selected':''}" data-cmc-index="${i}" aria-label="${translateUiText('فتح الفيديو')}"><video ${payload.storage_path?'data-chat-private-path="'+esc(payload.storage_path)+'"':'src="'+esc(payload.url||'')+'#t=0.1"'} muted playsinline preload="metadata"></video><span class="cmc-play"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></button>`}).join('')}</div></section>`).join(''):'<div class="cmc-empty">'+translateUiText('لا توجد صور أو فيديوهات مشتركة بعد')+'</div>';
+  chatMediaViewerItems=data.media;resolvePrivateChatMedia(content);updateChatMediaSelectionUI();return;
  }
  if(tab==='files'){
   content.innerHTML=data.files.length?groupChatCenterItems(data.files).map(g=>`<section class="cmc-date-group"><div class="cmc-date-title">${esc(g.label)}</div><div class="cmc-list">${g.items.map(({m,payload})=>{const icon=payload.kind==='audio'?'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>':'<path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7"/>';return `<div class="cmc-file"><span class="cmc-file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></span><span class="cmc-file-info"><b>${esc(payload.name||'ملف مشترك')}</b><small>${translateUiText(payload.kind==='audio'?'رسالة صوتية':'ملف مشترك')}</small></span><button type="button" class="cmc-jump" data-cmc-jump="${esc(m.id)}" aria-label="${translateUiText('الانتقال إلى الرسالة')}" title="${translateUiText('الانتقال إلى الرسالة')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div>`}).join('')}</div></section>`).join(''):'<div class="cmc-empty">'+translateUiText('لا توجد ملفات مشتركة بعد')+'</div>';return;
