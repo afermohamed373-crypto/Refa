@@ -4261,7 +4261,7 @@ else if(b=c('[data-emtab]')){
   if(b.dataset.emtab==='emoji'){
     box.innerHTML='<div class="emg">'+EM.map(e=>'<button data-em="'+e+'">'+e+'</button>').join('')+'<button data-em="time">🕒</button></div>';
   }else{
-    box.innerHTML='<div class="gifsearch"><input id="gifq" placeholder="${translateUiText('بحث GIF...')}"><button class="fb" id="gifgo">${translateUiText('بحث')}</button></div><div class="gifg" id="gifgrid">...</div>';
+    box.innerHTML=`<div class="gifsearch"><input id="gifq" placeholder="${translateUiText('بحث GIF...')}"><button class="fb" id="gifgo">${translateUiText('بحث')}</button></div><div class="gifg" id="gifgrid">...</div>`;
     loadGifs('happy');
   }
 }
