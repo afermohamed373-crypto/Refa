@@ -4237,7 +4237,7 @@ else if(c('#dDel'))adminDelete(false);
 else if(c('#dBan'))adminDelete(true);
 else if(c('[data-rpts]')){renderReports();$('#rpts').classList.add('on')}
 else if(c('[data-adm]')){renderAdm();$('#adm').classList.add('on')}
-else if(b=c('[data-vid]')){const nv=b.dataset.vv!=='1';const {error}=await sb.from('profiles').update({is_verified:nv}).eq('id',b.dataset.vid);if(error){toast(error.message);return}toast(t(nv?'vDone':'vGone'));renderAdm()}
+else if(b=c('[data-vid]')){const nv=b.dataset.vv!=='1';const {error}=await sb.rpc('admin_set_verified',{target:b.dataset.vid,verified:nv});if(error){toast(error.message);return}toast(t(nv?'vDone':'vGone'));renderAdm()}
 else if(c('#vadd'))renderAdm();
 else if(b=c('[data-cpid]'))openCm(b.dataset.cpid);
 else if(c('#cs'))addCm();
