@@ -3493,6 +3493,7 @@ function renderSet(){$('#setBody').innerHTML=`<div class="sec">${t('language')}<
 <div class="sr"><span>${t('appearance')}</span>${sel('theme',[['auto','auto'],['light','light'],['dark','dark']])}</div>
 <div class="sec">${t('privacy')}</div>
 <div class="sr"><div>${t('acct')}<small>${t({public:'nPublic',private:'nPrivate',creator:'nCreator',business:'nBusiness'}[S.acct])}</small></div>${sel('acct',[['public','public'],['private','private'],['creator','creator'],['business','business']])}</div>
+<div class="note" style="text-align:start;padding:8px 16px">${translateUiText('تنبيه الخصوصية: إعداد الحساب الخاص يقيّد عرض المحتوى داخل Refa، لكنه لا يجعل روابط الوسائط المرفوعة خاصة بعد.')}</div>
 <div class="sr"><span>${t('whoMsg')}</span>${sel('msg',[['everyone','everyone'],['fOnly','fOnly'],['nobody','nobody']])}</div>
 <div class="sr"><span>${t('whoFol')}</span>${sel('fol',[['anyone','anyone'],['approval','approval']])}</div>
 <div class="sr"><span>${t('whoTag')}</span>${sel('tag',[['everyone','everyone'],['fOnly','fOnly'],['nobody','nobody']])}</div>
