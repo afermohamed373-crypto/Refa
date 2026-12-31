@@ -4447,7 +4447,7 @@ else if(b=c('[data-rd]')){const {error}=await sb.from('reports').update({status:
 else if(b=c('[data-upt]')){otherProfileTab=b.dataset.upt;renderOtherProfileGrid()} else if(b=c('[data-pt]')){pt=b.dataset.pt;if(pt==='repost')await loadMyReposts();renderProfile()}
 else if(b=c('[data-new-kind]')){const kind=b.dataset.newKind;if(kind==='clip'&&nFile&&!nFile.type.startsWith('video/')){toast('اختر فيديو لنشر مقطع');return}if(kind==='clip'&&nVideoDuration>90.05){toast('المقاطع لا يمكن أن تتجاوز 90 ثانية');return}$('#ntype').value=kind;renderNewPostTypes()}
 else if(b=c('[data-repost]')){e.preventDefault();e.stopPropagation();await toggleRepost(b.dataset.repost)}
-else if(b=c('[data-unrepost]')){e.preventDefault();e.stopPropagation();const {error}=await sb.from('post_reposts').delete().eq('id',b.dataset.unrepost).eq('user_id',me.id);if(error)toast(error.message);else{toast(t('repostRemoved'));await loadMyPosts();renderFeed();renderReels()}}
+else if(b=c('[data-unrepost]')){e.preventDefault();e.stopPropagation();const postId=b.closest('[data-id]')?.dataset.id;if(!postId){toast('تعذّر تحديد المنشور');return}await toggleRepost(postId);await loadMyPosts()}
 else if(b=c('[data-reel-like]')){e.preventDefault();e.stopPropagation();await toggleReelLike(b.dataset.reelLike)}
 else if(b=c('[data-share-post]')){e.preventDefault();e.stopPropagation();await sharePostLink(b.dataset.sharePost)}
 else if(c('#reels video[data-reel-media]')){const v=c('#reels video[data-reel-media]');if(v.muted){reelSoundOn=true;v.muted=false;v.volume=1;v.play().catch(()=>{v.muted=true;reelSoundOn=false})}else if(v.paused)v.play().catch(()=>{});else v.pause()}
