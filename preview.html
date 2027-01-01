@@ -3503,21 +3503,39 @@ async function doSearch(){
  const serial=++searchSerial;
  const q=($('#q').value||'').trim().replace(/[%,()]/g,'');
  searchBusy=!!q;
- if(!q){peopleRes=[];searchPostRows=[];searchBusy=false;if(chip==='people'&&!homeSuggestionRows.length)await loadHomeSuggestions();renderSearch();if(!exploreHasLoaded&&!exploreLoading)await loadExplore(true);else renderSearch();return}
+ if(!q){
+  peopleRes=[];searchPostRows=[];
+  try{
+   if(chip==='people'&&!homeSuggestionRows.length)await loadHomeSuggestions();
+   if(serial!==searchSerial)return;
+   renderSearch();
+   if(!exploreHasLoaded&&!exploreLoading)await loadExplore(true);
+   else renderSearch();
+  }catch(error){if(serial===searchSerial)console.warn('Refa search reset failed:',error)}
+  finally{if(serial===searchSerial){searchBusy=false;renderSearch()}}
+  return;
+ }
  renderSearch();
- const tasks=[];
- const wantsPeople=chip==='all'||chip==='people';
- const wantsPosts=chip==='all'||chip==='reels'||chip==='tags';
- tasks.push(wantsPeople?sb.from('profiles').select('id,username,first_name,last_name,is_verified,avatar_url').or(`username.ilike.%${q}%,first_name.ilike.%${q}%,last_name.ilike.%${q}%`).limit(24):Promise.resolve({data:[]}));
- tasks.push(wantsPosts?sb.from('posts').select(FEED_SELECT).in('kind',['post','clip']).ilike('caption',`%${q}%`).order('created_at',{ascending:false}).limit(36):Promise.resolve({data:[]}));
- const [usersResult,postsResult]=await Promise.all(tasks);
- if(serial!==searchSerial)return;
- if(usersResult.error)console.warn('Refa people search:',usersResult.error);
- if(postsResult.error){exploreLoadError=postsResult.error;console.warn('Refa content search:',postsResult.error)}
- peopleRes=(usersResult.data||[]).filter(u=>(!me||u.id!==me.id)&&!blocked.has(u.id));
- searchPostRows=(postsResult.data||[]).filter(canShowInExplore);
- await loadExploreMetrics(searchPostRows);searchPostRows=rankExploreRows(searchPostRows);
- searchBusy=false;renderSearch();
+ try{
+  const tasks=[];
+  const wantsPeople=chip==='all'||chip==='people';
+  const wantsPosts=chip==='all'||chip==='reels'||chip==='tags';
+  tasks.push(wantsPeople?sb.from('profiles').select('id,username,first_name,last_name,is_verified,avatar_url').or(`username.ilike.%${q}%,first_name.ilike.%${q}%,last_name.ilike.%${q}%`).limit(24):Promise.resolve({data:[]}));
+  tasks.push(wantsPosts?sb.from('posts').select(FEED_SELECT).in('kind',['post','clip']).ilike('caption',`%${q}%`).order('created_at',{ascending:false}).limit(36):Promise.resolve({data:[]}));
+  const [usersResult,postsResult]=await Promise.all(tasks);
+  if(serial!==searchSerial)return;
+  if(usersResult.error)console.warn('Refa people search:',usersResult.error);
+  if(postsResult.error){exploreLoadError=postsResult.error;console.warn('Refa content search:',postsResult.error)}
+  peopleRes=(usersResult.data||[]).filter(u=>(!me||u.id!==me.id)&&!blocked.has(u.id));
+  searchPostRows=(postsResult.data||[]).filter(canShowInExplore);
+  await loadExploreMetrics(searchPostRows);
+  if(serial!==searchSerial)return;
+  searchPostRows=rankExploreRows(searchPostRows);
+ }catch(error){
+  if(serial===searchSerial){exploreLoadError=error;console.warn('Refa search failed:',error)}
+ }finally{
+  if(serial===searchSerial){searchBusy=false;renderSearch()}
+ }
 }
 function renderProfile(){const c=ty=>items.filter(x=>x.ty===ty).length;$('#stats').innerHTML=`<div><b>${c('post')+c('clip')}</b><span>${t('tPosts')}</span></div><div data-fl="followers"><b>${followers.size}</b><span>${t('followers')}</span></div><div data-fl="following"><b>${following.size}</b><span>${t('following')}</span></div>`;const tabs=[['post',PROFILE_ICONS.post,'tPosts'],['clip',PROFILE_ICONS.clip,'tClips'],['repost',PROFILE_ICONS.repost,'tReposts'],['private',PROFILE_ICONS.private,'tPrivate']];$('#ptabs').innerHTML=tabs.map(a=>`<button type="button" class="${pt===a[0]?'on':''}" data-pt="${a[0]}" aria-label="${t(a[2])}" aria-pressed="${pt===a[0]?'true':'false'}">${a[1]}<span>${t(a[2])}</span></button>`).join('');let g;if(pt==='repost'){g=repostRows.map(r=>({ty:'repost',img:r.post.image_url,thumbnail:r.post.thumbnail_url||'',id:r.post.id,repostId:r.id,owner:r.post.profiles||{}}))}else if(pt==='post')g=items.filter(x=>x.ty==='post'||x.ty==='clip');else g=items.filter(x=>x.ty===pt);$('#grid').innerHTML=g.map(x=>{const thumb=x.thumbnail||x.img,media=isVid(x.img)?(thumb&&thumb!==x.img?`<img src="${esc(thumb)}" alt="" loading="lazy">`:`<video src="${esc(x.img)}#t=0.1" preload="metadata" muted playsinline></video>`):`<img src="${esc(x.img)}" alt="" loading="lazy">`;const actions=x.ty==='repost'?`<button class="dx" data-unrepost="${esc(x.repostId)}" aria-label="${translateUiText('إلغاء إعادة النشر')}">${PROFILE_ICONS.repost}</button>`:`<button class="dx" data-dp="${esc(x.id)}" aria-label="Delete">${IC.trash}</button>`;const views=pt==='clip'?`<span class="reel-count own-reel-count" data-own-reel-views="${esc(x.id)}">${Number(ownProfileViewCounts[x.id]||0).toLocaleString(L==='ar'?'ar':'en')} ${translateUiText('مشاهدة')}</span>`:'';return `<div data-id="${esc(x.id)}">${actions}${media}${x.ty==='clip'?'<i>'+PROFILE_ICONS.play+'</i>':''}${views}${x.ty==='private'?'<i>'+PROFILE_ICONS.private+'</i>':x.ty==='repost'?'<i>'+PROFILE_ICONS.repost+'</i>':''}</div>`}).join('');if(pt==='clip'&&g.length)loadOwnProfileViewCounts(g.map(x=>x.id));$('#pnote').textContent=!g.length?(pt==='repost'&&repostLoadError?translateUiText('تعذّر تحميل إعادة النشر: ')+(repostLoadError.message||'تحقق من صلاحيات الجدول واتصاله.'):t('empty')):pt==='private'?t('onlyYou'):'';$('#pName').textContent=(P.fn+' '+P.ln).trim()||'—';$('#pName').insertAdjacentHTML('beforeend',vb('me'));$('#pNick').innerHTML=[P.un&&'<bdi>'+esc(P.un.replace(/^@/,''))+'</bdi>',P.nk&&'<bdi>'+esc(P.nk)+'</bdi>'].filter(Boolean).join(' · ');$('#pBio').textContent=P.bi;$('#pBio').dir='auto';$('#pMeta').dir='auto';$('#pMeta').innerHTML=[P.ct,P.wb,P.bd&&P.bd.split('-').reverse().join('/')].filter(Boolean).map(x=>'<bdi>'+esc(x)+'</bdi>').join(' · ');paintAv($('#pAv'));renderProfileCover()}
 function renderProfileCover(){const box=$('#profileCover');if(!box)return;box.querySelectorAll('.profile-cover-video,.profile-cover-image').forEach(el=>el.remove());if(!P.cover)return;const cv=readCoverSettings(P.coverPos);if(cv.clipDuration)cv.clipDuration=Math.min(cv.clipDuration,coverMaxDuration());if(cv.kind==='video'||(!cv.kind&&isVid(P.cover))){const v=document.createElement('video');v.className='profile-cover-video';v.src=P.cover;v.autoplay=true;v.muted=true;v.playsInline=true;v.preload='metadata';applyCoverMediaTransform(v,cv);configureCoverVideoSegment(v,cv);box.insertBefore(v,box.firstChild);v.play().catch(()=>{})}else{const img=document.createElement('img');img.className='profile-cover-image';img.src=P.cover;img.alt='';applyCoverMediaTransform(img,cv);box.insertBefore(img,box.firstChild)}}
