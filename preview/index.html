@@ -53,11 +53,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .pages{flex:1;overflow:auto;position:relative}
 .pg{display:none;min-height:100%}.pg.on{display:block}
 #reels.on{display:block;height:100%;overflow-y:auto;scroll-snap-type:y mandatory}
-/* Immersive Reels mode: hide the app chrome while watching */
-#app.reels-mode .top,#app.reels-mode>.nav{display:none!important}
+/* Immersive Reels mode: keep only the compact bottom navigation visible */
+#app.reels-mode .top{display:none!important}
 #app.reels-mode .pages{position:absolute;inset:0;z-index:2;overflow:hidden}
 #app.reels-mode #reels.on{position:absolute;inset:0;width:100%;height:100%;max-width:none;overflow-y:auto;overscroll-behavior:contain}
-#app.reels-mode .reel{height:100%;min-height:100%;padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+#app.reels-mode .reel{height:100%;min-height:100%;padding-top:max(20px,env(safe-area-inset-top));padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+#app.reels-mode>.nav{display:flex!important;position:absolute;z-index:40;left:50%;bottom:0;transform:translateX(-50%);margin:0 0 calc(8px + env(safe-area-inset-bottom,0px));width:calc(100% - 28px);background:rgba(12,18,24,.72);border-color:rgba(255,255,255,.24);box-shadow:0 8px 28px rgba(0,0,0,.28);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%)}
+#app.reels-mode>.nav .nav-brand,#app.reels-mode>.nav button[data-tab="home"]{display:none!important}
+#app.reels-mode>.nav button{color:rgba(255,255,255,.78)}
+#app.reels-mode>.nav button.on{color:#c4eadb}
 .reel-back{position:fixed;z-index:30;top:calc(12px + env(safe-area-inset-top));inset-inline-start:14px;width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(0,0,0,.42);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer}
 .reel-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :dir(rtl) .reel-back svg{transform:rotate(180deg)}
